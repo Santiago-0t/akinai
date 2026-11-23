@@ -1,0 +1,33 @@
+# Mini ERP
+
+Base de un ERP pequeño para gestionar clientes, productos y ventas, hecho con React 18, React Router y Vite.
+
+> **Estado: fase 1.** Está lista la estructura del proyecto y el enrutamiento entre módulos; las pantallas todavía son marcadores de posición.
+
+## Módulos
+
+| Ruta | Módulo | Estado |
+|---|---|---|
+| `/` | Inicio de sesión | Estructura |
+| `/clientes` | Clientes | Estructura |
+| `/productos` | Productos | Estructura |
+| `/ventas` | Ventas | Estructura |
+
+## Siguientes fases
+
+- Formularios y listados de clientes y productos.
+- Registro de ventas con cálculo de totales.
+- Autenticación y persistencia de datos.
+
+## Ejecutar
+
+Requiere Node.js 18 o superior.
+
+```bash
+npm install
+npm run dev
+```
+
+## Autor
+
+Santiago Otalvaro · [santiago-0t.github.io](https://santiago-0t.github.io/)
