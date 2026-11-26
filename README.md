@@ -1,6 +1,8 @@
-# Mini ERP
+# akinai 商い
 
 Base de un ERP pequeño para gestionar clientes, productos y ventas, hecho con React 19, React Router 8, TypeScript y Vite.
+
+> *Akinai* (商い) significa «comercio, negocio» en japonés.
 
 > **Estado: fase 1.** Está lista la estructura del proyecto y el enrutamiento entre módulos; las pantallas todavía son marcadores de posición.
 
