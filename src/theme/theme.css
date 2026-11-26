@@ -1,0 +1,31 @@
+/*
+ * akinai theme: Sakura palette with the Geométrica typography.
+ *
+ * Palette: Sakura, from mbadolato/iTerm2-Color-Schemes (kitty/Sakura.conf). It is dark only.
+ * Its ANSI cyan is a neutral grey, so the lavender bright white (#cbb6ff) stands in for it.
+ * Typography: Space Grotesk for text and titles, Space Mono for figures (loaded in ./fonts.ts).
+ */
+
+:root {
+  color-scheme: dark;
+
+  --bg: #18131e;
+  --fg: #dd7bdc;
+  --fg-muted: #998eac;
+  --line: color-mix(in srgb, #998eac 30%, var(--bg));
+  --selection: color-mix(in srgb, #dd7bdc 30%, var(--bg));
+  --red: #d52370;
+  --green: #41af1a;
+  --yellow: #f59574;
+  --blue: #9892f1;
+  --magenta: #c71fbf;
+  --cyan: #cbb6ff;
+  --surface: color-mix(in srgb, #dd7bdc 5%, var(--bg));
+  --surface-sunken: color-mix(in srgb, #000000 30%, var(--bg));
+  --on-accent: #18131e;
+
+  --font-sans: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+  --display-tracking: -0.03em;
+}
