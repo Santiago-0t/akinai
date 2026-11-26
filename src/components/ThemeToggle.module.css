@@ -1,0 +1,58 @@
+.toggle {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: var(--border);
+  border-radius: 999px;
+  background: var(--surface-sunken);
+}
+
+.option {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg-muted);
+  transition:
+    background 200ms ease,
+    color 200ms ease,
+    transform 300ms var(--ease-spring);
+}
+
+.option:hover {
+  color: var(--fg);
+}
+
+.option:active {
+  transform: scale(0.9);
+}
+
+.option[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.option svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The chosen icon gives a small turn when selected. */
+.option[aria-pressed="true"] svg {
+  animation: spinIn 500ms var(--ease-spring);
+}
+
+@keyframes spinIn {
+  from {
+    transform: rotate(-90deg) scale(0.6);
+  }
+}

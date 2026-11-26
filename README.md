@@ -35,6 +35,10 @@ CSS puro con **CSS Modules** (integrado en Vite, sin dependencias):
 - Para extender una pieza compartida use `composes` y no redefina sus propiedades: en desarrollo Vite
   vuelve a emitir la clase compuesta y el orden de la cascada no está garantizado. Si una variante
   necesita cambiar algo, la pieza base lo expone como variable (por ejemplo `--card-top`).
+- **Tema claro/oscuro**: cada color de `src/theme/theme.css` se define con `light-dark(claro, oscuro)`. Por
+  defecto sigue al sistema operativo; el selector de la cabecera lo fuerza con `data-theme` en `<html>` y lo
+  guarda en `localStorage` (`akinai.theme`). Un script en `index.html` lo aplica antes de pintar, sin parpadeo.
+  El oscuro es la paleta Sakura original; el claro es una variante propia que cumple contraste WCAG AA.
 
 ## Siguientes fases
 

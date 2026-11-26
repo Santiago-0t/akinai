@@ -1,31 +1,65 @@
 /*
- * akinai theme: Sakura palette with the Geométrica typography.
+ * akinai theme: Sakura palette with the Geométrica typography, in light and dark.
  *
- * Palette: Sakura, from mbadolato/iTerm2-Color-Schemes (kitty/Sakura.conf). It is dark only.
- * Its ANSI cyan is a neutral grey, so the lavender bright white (#cbb6ff) stands in for it.
- * Typography: Space Grotesk for text and titles, Space Mono for figures (loaded in ./fonts.ts).
+ * Dark: Sakura from mbadolato/iTerm2-Color-Schemes (kitty/Sakura.conf). Its ANSI cyan
+ * is a neutral grey, so the lavender bright white (#cbb6ff) stands in for it.
+ * Light: an akinai variant of the same hues (Sakura has no official light scheme),
+ * tuned so every text colour meets WCAG AA (4.5:1) on the background and on cards.
+ * Known trade-off (decided 2026-11-26): in dark, Sakura's original --red (#d52370) and
+ * --magenta (#c71fbf) are kept for fidelity to the palette, although they reach only
+ * ~3.7:1 on the background, below AA for small text.
+ *
+ * Each token is light-dark(light, dark). The browser picks the side from color-scheme:
+ * "light dark" follows the OS; data-theme on <html> (set by the theme switch) forces one.
+ * Typography: Space Grotesk for text and titles, Space Mono for figures (./fonts.ts).
  */
 
 :root {
-  color-scheme: dark;
+  color-scheme: light dark;
 
-  --bg: #18131e;
-  --fg: #dd7bdc;
-  --fg-muted: #998eac;
-  --line: color-mix(in srgb, #998eac 30%, var(--bg));
-  --selection: color-mix(in srgb, #dd7bdc 30%, var(--bg));
-  --red: #d52370;
-  --green: #41af1a;
-  --yellow: #f59574;
-  --blue: #9892f1;
-  --magenta: #c71fbf;
-  --cyan: #cbb6ff;
-  --surface: color-mix(in srgb, #dd7bdc 5%, var(--bg));
-  --surface-sunken: color-mix(in srgb, #000000 30%, var(--bg));
-  --on-accent: #18131e;
+  --bg: light-dark(#fbf3f8, #18131e);
+  --fg: light-dark(#5e2459, #dd7bdc);
+  --fg-muted: light-dark(#715d7b, #998eac);
+  --line: light-dark(
+    color-mix(in srgb, #715d7b 28%, #fbf3f8),
+    color-mix(in srgb, #998eac 30%, #18131e)
+  );
+  --selection: light-dark(
+    color-mix(in srgb, #dd7bdc 32%, #fbf3f8),
+    color-mix(in srgb, #dd7bdc 30%, #18131e)
+  );
+  --red: light-dark(#b3185a, #d52370);
+  --green: light-dark(#2c6e27, #41af1a);
+  --yellow: light-dark(#9a4420, #f59574);
+  --blue: light-dark(#5345c0, #9892f1);
+  --magenta: light-dark(#951590, #c71fbf);
+  --cyan: light-dark(#6648b4, #cbb6ff);
+  --surface: light-dark(
+    color-mix(in srgb, #ffffff 75%, #fbf3f8),
+    color-mix(in srgb, #dd7bdc 5%, #18131e)
+  );
+  --surface-sunken: light-dark(
+    color-mix(in srgb, #5e2459 5%, #fbf3f8),
+    color-mix(in srgb, #000000 30%, #18131e)
+  );
+  --on-accent: light-dark(#ffffff, #18131e);
+
+  /* Decorative colours: petals stay blossom pink in both themes. */
+  --petal: light-dark(#e58bc4, #dd7bdc);
+  --petal-2: light-dark(#b9a3f0, #cbb6ff);
+  --overlay-shadow: light-dark(rgb(94 36 89 / 18%), rgb(0 0 0 / 45%));
+  --backdrop: light-dark(rgb(60 24 56 / 30%), rgb(10 6 14 / 65%));
 
   --font-sans: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Space Mono", ui-monospace, monospace;
   --display-tracking: -0.03em;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }

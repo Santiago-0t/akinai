@@ -34,7 +34,7 @@
   width: var(--size);
   height: calc(var(--size) * 0.8);
   border-radius: 150% 0 150% 0;
-  background: linear-gradient(135deg, var(--fg), color-mix(in srgb, var(--cyan) 70%, transparent));
+  background: linear-gradient(135deg, var(--petal), color-mix(in srgb, var(--petal-2) 70%, transparent));
   opacity: 0;
   animation: fall var(--duration) linear var(--delay) infinite;
 }

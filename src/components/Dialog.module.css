@@ -12,7 +12,7 @@
   border-radius: var(--radius);
   background: var(--bg);
   color: var(--fg);
-  box-shadow: 0 24px 60px rgb(0 0 0 / 45%);
+  box-shadow: 0 24px 60px var(--overlay-shadow);
   opacity: 1;
   transform: none;
   filter: none;
@@ -41,7 +41,7 @@
 }
 
 .dialog::backdrop {
-  background: rgb(10 6 14 / 65%);
+  background: var(--backdrop);
   backdrop-filter: blur(3px);
   opacity: 1;
   transition:

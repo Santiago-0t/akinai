@@ -71,8 +71,8 @@
   width: var(--size);
   height: calc(var(--size) * 0.78);
   border-radius: 150% 0 150% 0;
-  background: linear-gradient(135deg, var(--fg), color-mix(in srgb, var(--cyan) 75%, transparent));
-  box-shadow: 0 0 10px color-mix(in srgb, var(--fg) 35%, transparent);
+  background: linear-gradient(135deg, var(--petal), color-mix(in srgb, var(--petal-2) 75%, transparent));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--petal) 35%, transparent);
   opacity: 0;
   animation: gust var(--duration) cubic-bezier(0.35, 0.1, 0.45, 1) var(--delay) forwards;
 }
@@ -103,10 +103,10 @@
 @keyframes glow {
   0%,
   100% {
-    text-shadow: 0 0 24px color-mix(in srgb, var(--fg) 35%, transparent);
+    text-shadow: 0 0 24px color-mix(in srgb, var(--petal) 35%, transparent);
   }
   50% {
-    text-shadow: 0 0 48px color-mix(in srgb, var(--fg) 60%, transparent);
+    text-shadow: 0 0 48px color-mix(in srgb, var(--petal) 60%, transparent);
   }
 }
 

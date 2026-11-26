@@ -107,3 +107,20 @@
     animation: none !important;
   }
 }
+
+/* ---------- Theme switch ---------- */
+
+/*
+ * ThemeToggle reveals the new theme as one circle over the whole page: while
+ * html.theme-switch is set, nothing else gets its own transition group, and the
+ * default cross-fade is replaced by the clip-path animation started from JS.
+ */
+html.theme-switch * {
+  view-transition-name: none !important;
+}
+
+html.theme-switch::view-transition-old(root),
+html.theme-switch::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

@@ -3,6 +3,7 @@ import { NavLink, Outlet } from "react-router";
 import { useSpotlight } from "../hooks/useSpotlight.ts";
 import { MODULES } from "../modules.ts";
 import styles from "./AppShell.module.css";
+import { ThemeToggle } from "./ThemeToggle.tsx";
 import { cx } from "./cx.ts";
 
 const linkClass = ({ isActive }: { isActive: boolean }) => cx(styles.link, isActive && styles.active);
@@ -53,6 +54,8 @@ export function AppShell() {
             </NavItem>
           ))}
         </nav>
+
+        <ThemeToggle />
       </header>
 
       {/* Persistent boundary: React animates the outlet on every navigation. */}
