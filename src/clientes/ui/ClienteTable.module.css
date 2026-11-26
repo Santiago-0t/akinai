@@ -1,0 +1,118 @@
+/* Table: rows become stacked cards on narrow screens. */
+.wrap {
+  composes: card from "../../components/primitives.module.css";
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.table th {
+  padding: 0.85rem var(--pad);
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  border-bottom: var(--border);
+}
+
+.table td {
+  padding: 0.85rem var(--pad);
+  vertical-align: top;
+}
+
+.table tbody tr + tr td {
+  border-top: var(--border);
+}
+
+.table tbody tr:hover {
+  background: color-mix(in srgb, var(--fg) 3%, transparent);
+}
+
+.primary,
+.secondary {
+  display: block;
+}
+
+.primary {
+  color: var(--fg);
+}
+
+.secondary {
+  max-width: 32ch;
+  overflow: hidden;
+  font-size: 0.82rem;
+  color: var(--fg-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--fg-muted);
+}
+
+.actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.actions > * + * {
+  margin-left: 0.4rem;
+}
+
+@media (max-width: 720px) {
+  .table thead {
+    display: none;
+  }
+
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+  }
+
+  .table tbody tr {
+    padding: 0.75rem 0;
+  }
+
+  .table td {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: 0.5rem;
+    padding: 0.3rem var(--pad);
+  }
+
+  .table tbody tr + tr td {
+    border-top: 0;
+  }
+
+  .table tbody tr + tr {
+    border-top: var(--border);
+  }
+
+  .table td[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+
+  .table td.actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 0.6rem;
+  }
+}

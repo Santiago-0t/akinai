@@ -1,5 +1,7 @@
+import { buttonClass } from "../../components/button.ts";
 import { stagger } from "../../components/motion.ts";
 import type { Cliente } from "../domain/cliente.ts";
+import styles from "./ClienteTable.module.css";
 
 type ClienteTableProps = {
   clientes: readonly Cliente[];
@@ -9,8 +11,8 @@ type ClienteTableProps = {
 
 export function ClienteTable({ clientes, onEdit, onDelete }: ClienteTableProps) {
   return (
-    <div className="card table-wrap">
-      <table className="table">
+    <div className={styles.wrap}>
+      <table className={styles.table}>
         <thead>
           <tr>
             <th scope="col">Cliente</th>
@@ -27,34 +29,34 @@ export function ClienteTable({ clientes, onEdit, onDelete }: ClienteTableProps) 
             <tr key={cliente.id} className="reveal" style={stagger(Math.min(index, 10))}>
               <td data-label="Cliente">
                 <div>
-                  <span className="table__primary">{cliente.nombre}</span>
-                  {cliente.notas && <span className="table__secondary">{cliente.notas}</span>}
+                  <span className={styles.primary}>{cliente.nombre}</span>
+                  {cliente.notas && <span className={styles.secondary}>{cliente.notas}</span>}
                 </div>
               </td>
-              <td data-label="Documento" className="table__mono">
+              <td data-label="Documento" className={styles.mono}>
                 {cliente.tipoDocumento} {cliente.numeroDocumento}
               </td>
               <td data-label="Contacto">
                 <div>
                   {cliente.email || cliente.telefono ? (
                     <>
-                      {cliente.email && <span className="table__primary">{cliente.email}</span>}
+                      {cliente.email && <span className={styles.primary}>{cliente.email}</span>}
                       {cliente.telefono && (
-                        <span className="table__secondary">{cliente.telefono}</span>
+                        <span className={styles.secondary}>{cliente.telefono}</span>
                       )}
                     </>
                   ) : (
-                    <span className="table__empty">Sin datos</span>
+                    <span className={styles.muted}>Sin datos</span>
                   )}
                 </div>
               </td>
               <td data-label="Ciudad">
-                {cliente.ciudad || <span className="table__empty">—</span>}
+                {cliente.ciudad || <span className={styles.muted}>—</span>}
               </td>
-              <td className="table__actions">
+              <td className={styles.actions}>
                 <button
                   type="button"
-                  className="button button--small"
+                  className={buttonClass({ size: "small" })}
                   onClick={() => onEdit(cliente)}
                   aria-label={`Editar a ${cliente.nombre}`}
                 >
@@ -62,7 +64,7 @@ export function ClienteTable({ clientes, onEdit, onDelete }: ClienteTableProps) 
                 </button>
                 <button
                   type="button"
-                  className="button button--small button--danger"
+                  className={buttonClass({ variant: "danger", size: "small" })}
                   onClick={() => onDelete(cliente)}
                   aria-label={`Eliminar a ${cliente.nombre}`}
                 >

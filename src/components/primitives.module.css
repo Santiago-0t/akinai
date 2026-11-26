@@ -1,0 +1,67 @@
+/* Building blocks shared across pages: surfaces, small labels, inputs and action rows. */
+
+/* Variants customise the top edge through --card-top instead of overriding border-top,
+   so the result never depends on stylesheet order. */
+.card {
+  background: var(--surface);
+  border: var(--border);
+  border-top: var(--card-top, var(--border));
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.tag {
+  padding: 0.15rem 0.55rem;
+  border: var(--border);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.85rem;
+}
+
+.input {
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  color: var(--fg);
+  font: inherit;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.input::placeholder {
+  color: color-mix(in srgb, var(--fg-muted) 70%, transparent);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--red);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}

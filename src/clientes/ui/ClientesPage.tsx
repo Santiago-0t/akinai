@@ -1,11 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
+import { buttonClass } from "../../components/button.ts";
+import { cx } from "../../components/cx.ts";
 import { Dialog } from "../../components/Dialog.tsx";
 import { stagger } from "../../components/motion.ts";
+import page from "../../components/page.module.css";
+import primitives from "../../components/primitives.module.css";
 import { searchClientes, type ClienteService } from "../application/clienteService.ts";
 import { clienteService } from "../composition.ts";
 import { emptyClienteInput, type Cliente, type ClienteInput } from "../domain/cliente.ts";
 import { ClienteForm } from "./ClienteForm.tsx";
 import { ClienteTable } from "./ClienteTable.tsx";
+import styles from "./ClientesPage.module.css";
 import { useClientes } from "./useClientes.ts";
 
 type Editing = { mode: "create" } | { mode: "edit"; cliente: Cliente } | null;
@@ -55,14 +60,14 @@ export function ClientesPage({ service = clienteService }: { service?: ClienteSe
   };
 
   return (
-    <div className="page">
-      <header className="page__header reveal" style={stagger(0)}>
+    <div className={page.page}>
+      <header className={cx(page.header, "reveal")} style={stagger(0)}>
         <div>
-          <p className="eyebrow">
+          <p className={primitives.eyebrow}>
             <span aria-hidden="true">客</span> Módulo
           </p>
-          <h1 className="page__title">Clientes</h1>
-          <p className="page__lead">
+          <h1 className={page.title}>Clientes</h1>
+          <p className={page.lead}>
             {loading
               ? "Cargando…"
               : clientes.length === 1
@@ -72,27 +77,27 @@ export function ClientesPage({ service = clienteService }: { service?: ClienteSe
         </div>
         <button
           type="button"
-          className="button button--primary"
+          className={buttonClass({ variant: "primary" })}
           onClick={() => setEditing({ mode: "create" })}
         >
           Nuevo cliente
         </button>
       </header>
 
-      <p className="notice" role="status" aria-live="polite">
+      <p className={page.notice} role="status" aria-live="polite">
         {notice}
       </p>
 
       {!loading && clientes.length === 0 ? (
-        <div className="card empty reveal" style={stagger(1)}>
-          <span className="empty__kanji" aria-hidden="true">
+        <div className={cx(page.empty, "reveal")} style={stagger(1)}>
+          <span className={page.emptyKanji} aria-hidden="true">
             客
           </span>
-          <p className="empty__title">Aún no hay clientes</p>
-          <p className="empty__text">Registre el primero para empezar a asociarle ventas.</p>
+          <p className={page.emptyTitle}>Aún no hay clientes</p>
+          <p className={page.emptyText}>Registre el primero para empezar a asociarle ventas.</p>
           <button
             type="button"
-            className="button button--primary"
+            className={buttonClass({ variant: "primary" })}
             onClick={() => setEditing({ mode: "create" })}
           >
             Registrar cliente
@@ -101,14 +106,14 @@ export function ClientesPage({ service = clienteService }: { service?: ClienteSe
       ) : (
         !loading && (
           <>
-            <div className="toolbar reveal" style={stagger(1)}>
+            <div className={cx(page.toolbar, "reveal")} style={stagger(1)}>
               <label htmlFor="clientes-search" className="visually-hidden">
                 Buscar clientes
               </label>
               <input
                 id="clientes-search"
                 type="search"
-                className="input search"
+                className={cx(primitives.input, styles.search)}
                 placeholder="Buscar por nombre, documento, email o ciudad"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -121,7 +126,7 @@ export function ClientesPage({ service = clienteService }: { service?: ClienteSe
                 onDelete={setDeleting}
               />
             ) : (
-              <p className="card empty empty--compact">
+              <p className={cx(page.empty, page.emptyCompact)}>
                 Ningún cliente coincide con «{query.trim()}».
               </p>
             )}
@@ -146,15 +151,15 @@ export function ClientesPage({ service = clienteService }: { service?: ClienteSe
 
       <Dialog open={deleting !== null} title="Eliminar cliente" onClose={() => setDeleting(null)}>
         {deleting && (
-          <div className="confirm">
+          <div className={styles.confirm}>
             <p>
               ¿Eliminar a <strong>{deleting.nombre}</strong>? Esta acción no se puede deshacer.
             </p>
-            <div className="form__actions">
-              <button type="button" className="button" autoFocus onClick={() => setDeleting(null)}>
+            <div className={primitives.actions}>
+              <button type="button" className={buttonClass()} autoFocus onClick={() => setDeleting(null)}>
                 Cancelar
               </button>
-              <button type="button" className="button button--danger" onClick={handleDelete}>
+              <button type="button" className={buttonClass({ variant: "dangerSolid" })} onClick={handleDelete}>
                 Eliminar
               </button>
             </div>

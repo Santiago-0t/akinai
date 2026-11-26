@@ -1,0 +1,8 @@
+.search {
+  max-width: 28rem;
+}
+
+.confirm {
+  display: grid;
+  gap: 1rem;
+}

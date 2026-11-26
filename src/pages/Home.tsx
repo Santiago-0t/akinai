@@ -1,9 +1,13 @@
 import type { CSSProperties } from "react";
 import { Link } from "react-router";
+import { buttonClass } from "../components/button.ts";
+import { cx } from "../components/cx.ts";
 import { KpiCard } from "../components/KpiCard.tsx";
-import { SakuraPetals } from "../components/SakuraPetals.tsx";
 import { stagger } from "../components/motion.ts";
+import primitives from "../components/primitives.module.css";
+import { SakuraPetals } from "../components/SakuraPetals.tsx";
 import { MODULES, type Accent } from "../modules.ts";
+import styles from "./Home.module.css";
 
 type Kpi = { label: string; value: number; prefix?: string; trend: string; accent: Accent };
 
@@ -28,63 +32,63 @@ const LOWER_START = KPI_START + KPIS.length + 1;
 
 function Home() {
   return (
-    <div className="home">
-      <section className="hero">
+    <div className={styles.home}>
+      <section className={styles.hero}>
         <SakuraPetals />
-        <p className="eyebrow reveal" style={stagger(0)}>
+        <p className={cx(primitives.eyebrow, "reveal")} style={stagger(0)}>
           Fase 1 · vista previa
         </p>
-        <h1 className="hero__title reveal" style={stagger(1)}>
-          Tu negocio, <span className="hero__accent">en orden.</span>
+        <h1 className={cx(styles.title, "reveal")} style={stagger(1)}>
+          Tu negocio, <span className={styles.accent}>en orden.</span>
         </h1>
-        <p className="hero__lead reveal" style={stagger(2)}>
+        <p className={cx(styles.lead, "reveal")} style={stagger(2)}>
           <strong>akinai</strong> (商い, «comercio») reúne clientes, productos y ventas en un solo
           lugar, sin hojas de cálculo sueltas.
         </p>
-        <div className="hero__actions reveal" style={stagger(3)}>
-          <Link to="/ventas" className="button button--primary">
+        <div className={cx(styles.actions, "reveal")} style={stagger(3)}>
+          <Link to="/ventas" className={buttonClass({ variant: "primary" })}>
             Registrar venta
           </Link>
-          <Link to="/productos" className="button">
+          <Link to="/productos" className={buttonClass()}>
             Ver productos
           </Link>
         </div>
       </section>
 
       <section aria-labelledby="kpi-title">
-        <div className="section-head reveal" style={stagger(KPI_START)}>
+        <div className={cx(primitives.sectionHead, "reveal")} style={stagger(KPI_START)}>
           <h2 id="kpi-title">Resumen</h2>
-          <span className="tag">Datos de ejemplo</span>
+          <span className={primitives.tag}>Datos de ejemplo</span>
         </div>
-        <div className="kpis">
+        <div className={styles.kpis}>
           {KPIS.map((kpi, index) => (
             <KpiCard key={kpi.label} {...kpi} order={KPI_START + 1 + index} />
           ))}
         </div>
       </section>
 
-      <div className="split">
+      <div className={styles.split}>
         <section aria-labelledby="modules-title">
-          <div className="section-head reveal" style={stagger(LOWER_START)}>
+          <div className={cx(primitives.sectionHead, "reveal")} style={stagger(LOWER_START)}>
             <h2 id="modules-title">Módulos</h2>
           </div>
-          <div className="modules">
+          <div className={styles.modules}>
             {MODULES.map((module, index) => (
               <Link
                 key={module.path}
                 to={module.path}
-                className="card module reveal"
+                className={cx(styles.module, "reveal")}
                 data-accent={module.accent}
                 style={stagger(LOWER_START + 1 + index)}
               >
-                <span className="module__kanji" aria-hidden="true">
+                <span className={styles.moduleKanji} aria-hidden="true">
                   {module.kanji}
                 </span>
-                <span className="module__body">
-                  <span className="module__title">{module.label}</span>
-                  <span className="module__text">{module.description}</span>
+                <span className={styles.moduleBody}>
+                  <span className={styles.moduleTitle}>{module.label}</span>
+                  <span className={styles.moduleText}>{module.description}</span>
                 </span>
-                <span className="module__arrow" aria-hidden="true">
+                <span className={styles.moduleArrow} aria-hidden="true">
                   →
                 </span>
               </Link>
@@ -93,19 +97,22 @@ function Home() {
         </section>
 
         <section aria-labelledby="activity-title">
-          <div className="section-head reveal" style={stagger(LOWER_START)}>
+          <div className={cx(primitives.sectionHead, "reveal")} style={stagger(LOWER_START)}>
             <h2 id="activity-title">Actividad de hoy</h2>
           </div>
-          <ol className="card activity reveal" style={stagger(LOWER_START + 1)}>
+          <ol
+            className={cx(styles.activity, "reveal")}
+            style={stagger(LOWER_START + 1)}
+          >
             {ACTIVITY.map((item, index) => (
               <li
                 key={item.time}
-                className="activity__item"
+                className={styles.activityItem}
                 style={{ "--row": index } as CSSProperties}
               >
-                <time className="activity__time">{item.time}</time>
-                <span className="activity__text">{item.text}</span>
-                {item.amount && <span className="activity__amount">{item.amount}</span>}
+                <time className={styles.activityTime}>{item.time}</time>
+                <span>{item.text}</span>
+                {item.amount && <span className={styles.activityAmount}>{item.amount}</span>}
               </li>
             ))}
           </ol>

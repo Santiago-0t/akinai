@@ -1,0 +1,53 @@
+.form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.field label {
+  font-size: 0.85rem;
+  color: var(--fg-muted);
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.required,
+.error {
+  color: var(--red);
+}
+
+.error {
+  font-size: 0.82rem;
+}
+
+.alert {
+  grid-column: 1 / -1;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--red) 14%, transparent);
+  color: var(--red);
+}
+
+.actions {
+  composes: actions from "../../components/primitives.module.css";
+  grid-column: 1 / -1;
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 560px) {
+  .form {
+    grid-template-columns: 1fr;
+  }
+}

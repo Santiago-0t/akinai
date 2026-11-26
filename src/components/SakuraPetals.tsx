@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import styles from "./SakuraPetals.module.css";
 
 type Petal = { left: number; size: number; delay: number; duration: number; drift: number };
 
@@ -18,11 +19,11 @@ const PETALS: readonly Petal[] = [
 
 export function SakuraPetals() {
   return (
-    <div className="petals" aria-hidden="true">
+    <div className={styles.petals} aria-hidden="true">
       {PETALS.map((petal) => (
         <span
           key={petal.left}
-          className="petal"
+          className={styles.petal}
           style={
             {
               "--left": `${petal.left}%`,

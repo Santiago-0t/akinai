@@ -1,0 +1,181 @@
+.home {
+  display: grid;
+  gap: calc(var(--gap) * 2);
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 1rem;
+  max-width: 44rem;
+}
+
+.title {
+  font-size: var(--title-size);
+  font-weight: var(--title-weight);
+  letter-spacing: var(--display-tracking);
+}
+
+@keyframes shimmer {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.accent {
+  background: linear-gradient(90deg, var(--fg), var(--cyan), var(--blue), var(--fg));
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 8s ease-in-out infinite;
+}
+
+.lead {
+  font-size: 1.1rem;
+  color: var(--fg-muted);
+}
+
+.lead strong {
+  color: var(--fg);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+/* ---------- Sections ---------- */
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--gap);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: calc(var(--gap) * 2) var(--gap);
+}
+
+/* ---------- Module cards ---------- */
+
+.modules {
+  display: grid;
+  gap: calc(var(--gap) * 0.6);
+}
+
+.module {
+  composes: card from "../components/primitives.module.css";
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: var(--pad);
+  transition: transform 120ms ease, border-color 120ms ease;
+}
+
+.module:hover {
+  transform: translateX(3px);
+  border-color: var(--tint);
+}
+
+.moduleKanji {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-sm);
+  font-size: 1.35rem;
+  color: var(--tint);
+  background: color-mix(in srgb, var(--tint) 14%, transparent);
+  transition: transform 220ms cubic-bezier(0.3, 1.5, 0.6, 1);
+}
+
+.module:hover .moduleKanji {
+  transform: rotate(-8deg) scale(1.1);
+}
+
+.moduleBody {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.moduleTitle {
+  font-weight: 600;
+}
+
+.moduleText {
+  font-size: 0.9rem;
+  color: var(--fg-muted);
+}
+
+.moduleArrow {
+  margin-left: auto;
+  color: var(--tint);
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.module:hover .moduleArrow,
+.module:focus-visible .moduleArrow {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Activity ---------- */
+
+.activity {
+  composes: card from "../components/primitives.module.css";
+  list-style: none;
+  padding: 0.25rem var(--pad);
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+
+.activityItem {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 0.75rem 0;
+  font-size: 0.92rem;
+  /* Rows follow their card's entrance, one after another. */
+  animation: slideIn 480ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 90ms + 200ms + var(--row, 0) * 110ms);
+}
+
+.activityItem + .activityItem {
+  border-top: var(--border);
+}
+
+.activityTime,
+.activityAmount {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.activityTime {
+  color: var(--fg-muted);
+}
+
+.activityAmount {
+  color: var(--green);
+}

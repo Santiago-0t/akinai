@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import styles from "./Dialog.module.css";
 
 type DialogProps = {
   open: boolean;
@@ -25,8 +26,8 @@ export function Dialog({ open, title, onClose, children }: DialogProps) {
   }, [open]);
 
   return (
-    <dialog ref={ref} className="dialog" aria-labelledby={titleId} onClose={onClose}>
-      <h2 id={titleId} className="dialog__title">
+    <dialog ref={ref} className={styles.dialog} aria-labelledby={titleId} onClose={onClose}>
+      <h2 id={titleId} className={styles.title}>
         {title}
       </h2>
       {/* Mounting the content only while open resets forms between uses. */}

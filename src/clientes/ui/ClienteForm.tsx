@@ -1,4 +1,7 @@
 import { useState, type FormEvent } from "react";
+import { buttonClass } from "../../components/button.ts";
+import { cx } from "../../components/cx.ts";
+import primitives from "../../components/primitives.module.css";
 import type { SaveResult } from "../application/clienteService.ts";
 import {
   NOTAS_MAX,
@@ -8,6 +11,7 @@ import {
   type ClienteInput,
   type TipoDocumento,
 } from "../domain/cliente.ts";
+import styles from "./ClienteForm.module.css";
 
 type ClienteFormProps = {
   initial: ClienteInput;
@@ -45,6 +49,7 @@ export function ClienteForm({ initial, submitLabel, onSubmit, onCancel }: Client
   const field = (name: ClienteField) => ({
     id: `cliente-${name}`,
     name,
+    className: primitives.input,
     value: values[name],
     "aria-invalid": errors[name] ? true : undefined,
     "aria-describedby": errors[name] ? `cliente-${name}-error` : undefined,
@@ -52,22 +57,22 @@ export function ClienteForm({ initial, submitLabel, onSubmit, onCancel }: Client
 
   const error = (name: ClienteField) =>
     errors[name] && (
-      <p id={`cliente-${name}-error`} className="field__error">
+      <p id={`cliente-${name}-error`} className={styles.error}>
         {errors[name]}
       </p>
     );
 
   return (
-    <form className="form" noValidate onSubmit={handleSubmit}>
+    <form className={styles.form} noValidate onSubmit={handleSubmit}>
       {errors.general && (
-        <p className="form__alert" role="alert">
+        <p className={styles.alert} role="alert">
           {errors.general}
         </p>
       )}
 
-      <div className="field field--wide">
+      <div className={cx(styles.field, styles.wide)}>
         <label htmlFor="cliente-nombre">
-          Nombre o razón social <span className="field__required">*</span>
+          Nombre o razón social <span className={styles.required}>*</span>
         </label>
         <input
           {...field("nombre")}
@@ -78,7 +83,7 @@ export function ClienteForm({ initial, submitLabel, onSubmit, onCancel }: Client
         {error("nombre")}
       </div>
 
-      <div className="field">
+      <div className={styles.field}>
         <label htmlFor="cliente-tipoDocumento">Tipo de documento</label>
         <select
           {...field("tipoDocumento")}
@@ -92,9 +97,9 @@ export function ClienteForm({ initial, submitLabel, onSubmit, onCancel }: Client
         </select>
       </div>
 
-      <div className="field">
+      <div className={styles.field}>
         <label htmlFor="cliente-numeroDocumento">
-          Número de documento <span className="field__required">*</span>
+          Número de documento <span className={styles.required}>*</span>
         </label>
         <input
           {...field("numeroDocumento")}
@@ -104,7 +109,7 @@ export function ClienteForm({ initial, submitLabel, onSubmit, onCancel }: Client
         {error("numeroDocumento")}
       </div>
 
-      <div className="field">
+      <div className={styles.field}>
         <label htmlFor="cliente-email">Email</label>
         <input
           {...field("email")}
@@ -115,7 +120,7 @@ export function ClienteForm({ initial, submitLabel, onSubmit, onCancel }: Client
         {error("email")}
       </div>
 
-      <div className="field">
+      <div className={styles.field}>
         <label htmlFor="cliente-telefono">Teléfono</label>
         <input
           {...field("telefono")}
@@ -126,7 +131,7 @@ export function ClienteForm({ initial, submitLabel, onSubmit, onCancel }: Client
         {error("telefono")}
       </div>
 
-      <div className="field field--wide">
+      <div className={cx(styles.field, styles.wide)}>
         <label htmlFor="cliente-ciudad">Ciudad</label>
         <input
           {...field("ciudad")}
@@ -135,7 +140,7 @@ export function ClienteForm({ initial, submitLabel, onSubmit, onCancel }: Client
         />
       </div>
 
-      <div className="field field--wide">
+      <div className={cx(styles.field, styles.wide)}>
         <label htmlFor="cliente-notas">Notas</label>
         <textarea
           {...field("notas")}
@@ -146,11 +151,11 @@ export function ClienteForm({ initial, submitLabel, onSubmit, onCancel }: Client
         {error("notas")}
       </div>
 
-      <div className="form__actions">
-        <button type="button" className="button" onClick={onCancel}>
+      <div className={styles.actions}>
+        <button type="button" className={buttonClass()} onClick={onCancel}>
           Cancelar
         </button>
-        <button type="submit" className="button button--primary" disabled={saving}>
+        <button type="submit" className={buttonClass({ variant: "primary" })} disabled={saving}>
           {saving ? "Guardando…" : submitLabel}
         </button>
       </div>

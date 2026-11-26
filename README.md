@@ -19,6 +19,17 @@ Base de un ERP pequeño para gestionar clientes, productos y ventas, hecho con R
 Los clientes se guardan por ahora en el `localStorage` del navegador, detrás del puerto
 `ClienteRepository`; al llegar el backend solo cambia el adaptador en `src/clientes/composition.ts`.
 
+## Estilos
+
+CSS puro con **CSS Modules** (integrado en Vite, sin dependencias):
+
+- `src/index.css`: solo lo global (tema, variables, estilos base y las utilidades `reveal` y `visually-hidden`).
+- `Componente.module.css` junto a cada componente, con clases en camelCase.
+- `src/components/primitives.module.css`, `page.module.css` y `button.ts`: piezas compartidas (tarjeta, etiquetas, inputs, botones y layout de página).
+- Para extender una pieza compartida use `composes` y no redefina sus propiedades: en desarrollo Vite
+  vuelve a emitir la clase compuesta y el orden de la cascada no está garantizado. Si una variante
+  necesita cambiar algo, la pieza base lo expone como variable (por ejemplo `--card-top`).
+
 ## Siguientes fases
 
 - Formularios y listados de productos.

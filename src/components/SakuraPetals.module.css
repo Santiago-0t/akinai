@@ -1,0 +1,44 @@
+/* Decorative layer: the parent needs position: relative and isolation: isolate. */
+.petals {
+  position: absolute;
+  inset: -3.5rem -2rem -2rem;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+
+@keyframes fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  12% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift), 26rem, 0) rotate(560deg);
+  }
+}
+
+.petal {
+  position: absolute;
+  top: -1.5rem;
+  left: var(--left);
+  width: var(--size);
+  height: calc(var(--size) * 0.8);
+  border-radius: 150% 0 150% 0;
+  background: linear-gradient(135deg, var(--fg), color-mix(in srgb, var(--cyan) 70%, transparent));
+  opacity: 0;
+  animation: fall var(--duration) linear var(--delay) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .petals {
+    display: none;
+  }
+}
