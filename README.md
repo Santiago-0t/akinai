@@ -1,6 +1,6 @@
 # Mini ERP
 
-Base de un ERP pequeño para gestionar clientes, productos y ventas, hecho con React 18, React Router y Vite.
+Base de un ERP pequeño para gestionar clientes, productos y ventas, hecho con React 19, React Router 8, TypeScript y Vite.
 
 > **Estado: fase 1.** Está lista la estructura del proyecto y el enrutamiento entre módulos; las pantallas todavía son marcadores de posición.
 
@@ -21,11 +21,13 @@ Base de un ERP pequeño para gestionar clientes, productos y ventas, hecho con R
 
 ## Ejecutar
 
-Requiere Node.js 18 o superior.
+Requiere Node.js 22.22 o superior.
 
 ```bash
 npm install
-npm run dev
+npm run dev        # servidor de desarrollo
+npm run typecheck  # chequeo de tipos
+npm run build      # chequeo de tipos + build de producción
 ```
 
 ## Autor
