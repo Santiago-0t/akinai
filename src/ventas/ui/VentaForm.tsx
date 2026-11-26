@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
 import type { Cliente } from "../../clientes/domain/cliente.ts";
+import { Select } from "../../components/Select.tsx";
 import { buttonClass } from "../../components/button.ts";
 import { cx } from "../../components/cx.ts";
 import form from "../../components/form.module.css";
@@ -119,25 +120,25 @@ export function VentaForm({ productos, clientes, onSubmit, onCancel }: VentaForm
 
       <div className={cx(form.field, form.wide)}>
         <label htmlFor="venta-cliente">Cliente</label>
-        <select
+        <Select
           id="venta-cliente"
           name="cliente"
-          className={primitives.input}
           value={clienteId}
-          onChange={(e) => {
-            setClienteId(e.target.value);
+          options={[
+            { value: "", label: CONSUMIDOR_FINAL },
+            ...clientes.map((cliente) => ({
+              value: cliente.id,
+              label: cliente.nombre,
+              hint: `${cliente.tipoDocumento} ${cliente.numeroDocumento}`,
+            })),
+          ]}
+          onChange={(id) => {
+            setClienteId(id);
             setErrors(({ cliente: _cleared, ...rest }) => rest);
           }}
           aria-invalid={errors.cliente ? true : undefined}
           aria-describedby={errors.cliente ? "venta-cliente-error" : undefined}
-        >
-          <option value="">{CONSUMIDOR_FINAL}</option>
-          {clientes.map((cliente) => (
-            <option key={cliente.id} value={cliente.id}>
-              {cliente.nombre} · {cliente.tipoDocumento} {cliente.numeroDocumento}
-            </option>
-          ))}
-        </select>
+        />
         {errors.cliente && (
           <p id="venta-cliente-error" className={form.error}>
             {errors.cliente}
@@ -148,20 +149,21 @@ export function VentaForm({ productos, clientes, onSubmit, onCancel }: VentaForm
       <div className={cx(form.field, form.wide)}>
         <label htmlFor="venta-producto">Agregar producto</label>
         <div className={styles.picker}>
-          <select
+          <Select
             id="venta-producto"
-            className={primitives.input}
+            name="producto"
             value={seleccion}
-            onChange={(e) => setSeleccion(e.target.value)}
-          >
-            <option value="">Elija un producto…</option>
-            {productos.map((producto) => (
-              <option key={producto.id} value={producto.id} disabled={producto.stock === 0}>
-                {producto.nombre} · {formatPesos(producto.precio)} ·{" "}
-                {producto.stock === 0 ? "agotado" : `${formatNumber(producto.stock)} disp.`}
-              </option>
-            ))}
-          </select>
+            placeholder="Elija un producto…"
+            options={productos.map((producto) => ({
+              value: producto.id,
+              label: producto.nombre,
+              hint: `${formatPesos(producto.precio)} · ${
+                producto.stock === 0 ? "agotado" : `${formatNumber(producto.stock)} disp.`
+              }`,
+              disabled: producto.stock === 0,
+            }))}
+            onChange={setSeleccion}
+          />
           <button type="button" className={buttonClass()} onClick={agregar} disabled={!seleccion}>
             Agregar
           </button>

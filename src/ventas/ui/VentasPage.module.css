@@ -25,7 +25,8 @@
   gap: 0.6rem;
 }
 
-.picker select {
+/* The product Select takes the room the Agregar button leaves. */
+.picker > :first-child {
   flex: 1;
   min-width: 0;
 }

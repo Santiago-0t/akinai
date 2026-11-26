@@ -34,6 +34,10 @@ Campos especiales: la **ciudad** se autocompleta con los 1.122 municipios de la 
 (`src/shared/data/municipiosColombia.ts`, se descarga al enfocar el campo; para actualizarla:
 `node scripts/generate-municipios.mjs`), el **precio** se escribe con formato de pesos colombianos y el
 **stock** usa botones − / + (o las flechas del teclado), con el 0 solo como texto de ejemplo.
+Los desplegables usan un componente propio (`Select`) en lugar del `<select>` nativo: el navegador dibuja la
+lista nativa fuera del control de la página y en algunos sistemas (Linux/Wayland) puede quedar fuera de la
+pantalla; el propio se abre hacia arriba si no cabe y nunca lo recorta el diálogo. Con un diálogo abierto, la
+página de fondo no se desplaza.
 
 ## Estilos
 

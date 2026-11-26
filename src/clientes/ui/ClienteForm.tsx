@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Autocomplete, type Suggestions } from "../../components/Autocomplete.tsx";
+import { Select } from "../../components/Select.tsx";
 import { buttonClass } from "../../components/button.ts";
 import { restrictInput } from "../../components/restrictInput.ts";
 import { CHARSETS, sanitize } from "../../shared/charset.ts";
@@ -102,16 +103,13 @@ export function ClienteForm({ initial, submitLabel, onSubmit, onCancel }: Client
 
       <div className={styles.field}>
         <label htmlFor="cliente-tipoDocumento">Tipo de documento</label>
-        <select
-          {...field("tipoDocumento")}
-          onChange={(e) => changeTipo(e.target.value as TipoDocumento)}
-        >
-          {TIPOS_DOCUMENTO.map((tipo) => (
-            <option key={tipo.id} value={tipo.id}>
-              {tipo.label}
-            </option>
-          ))}
-        </select>
+        <Select<TipoDocumento>
+          id="cliente-tipoDocumento"
+          name="tipoDocumento"
+          value={values.tipoDocumento}
+          options={TIPOS_DOCUMENTO.map((tipo) => ({ value: tipo.id, label: tipo.label }))}
+          onChange={changeTipo}
+        />
       </div>
 
       <div className={styles.field}>

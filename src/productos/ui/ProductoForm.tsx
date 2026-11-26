@@ -1,4 +1,5 @@
 import { useId, useState, type FormEvent } from "react";
+import { Select } from "../../components/Select.tsx";
 import { buttonClass } from "../../components/button.ts";
 import { cx } from "../../components/cx.ts";
 import styles from "../../components/form.module.css";
@@ -137,16 +138,13 @@ export function ProductoForm({
 
       <div className={styles.field}>
         <label htmlFor="producto-unidad">Unidad de venta</label>
-        <select
-          {...field("unidad")}
-          onChange={(e) => set("unidad", e.target.value as Unidad)}
-        >
-          {UNIDADES.map((unidad) => (
-            <option key={unidad.id} value={unidad.id}>
-              {unidad.label}
-            </option>
-          ))}
-        </select>
+        <Select<Unidad>
+          id="producto-unidad"
+          name="unidad"
+          value={values.unidad}
+          options={UNIDADES.map((unidad) => ({ value: unidad.id, label: unidad.label }))}
+          onChange={(unidad) => set("unidad", unidad)}
+        />
       </div>
 
       <div className={styles.field}>

@@ -38,6 +38,11 @@
   box-sizing: border-box;
 }
 
+/* Reserve the scrollbar space so the page does not shift when a dialog locks scrolling. */
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   min-height: 100vh;
   background: var(--bg);
