@@ -9,6 +9,9 @@ export type ThemeId = (typeof THEMES)[number]["id"];
 /** Also read by the inline script in index.html, which applies the theme before first paint. */
 export const THEME_KEY = "akinai.theme";
 
+/** Fired on window after every change, so every theme switch on the page stays in sync. */
+export const THEME_EVENT = "akinai:theme";
+
 export function readTheme(): ThemeId {
   try {
     const stored = localStorage.getItem(THEME_KEY);
@@ -35,4 +38,5 @@ export function applyTheme(theme: ThemeId): void {
   } catch {
     // Without storage the choice lasts until the page reloads.
   }
+  window.dispatchEvent(new CustomEvent<ThemeId>(THEME_EVENT, { detail: theme }));
 }

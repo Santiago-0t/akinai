@@ -4,6 +4,7 @@ import { useSpotlight } from "../hooks/useSpotlight.ts";
 import { MODULES } from "../modules.ts";
 import styles from "./AppShell.module.css";
 import { ThemeToggle } from "./ThemeToggle.tsx";
+import { MobileNav } from "./MobileNav.tsx";
 import { cx } from "./cx.ts";
 
 const linkClass = ({ isActive }: { isActive: boolean }) => cx(styles.link, isActive && styles.active);
@@ -55,7 +56,10 @@ export function AppShell() {
           ))}
         </nav>
 
-        <ThemeToggle />
+        <div className={styles.desktopTheme}>
+          <ThemeToggle />
+        </div>
+        <MobileNav />
       </header>
 
       {/* Persistent boundary: React animates the outlet on every navigation. */}

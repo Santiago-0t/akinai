@@ -1,6 +1,6 @@
-import { useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { THEMES, applyTheme, readTheme, type ThemeId } from "../theme/colorTheme.ts";
+import { THEMES, THEME_EVENT, applyTheme, readTheme, type ThemeId } from "../theme/colorTheme.ts";
 import styles from "./ThemeToggle.module.css";
 
 const ICONS: Record<ThemeId, ReactNode> = {
@@ -32,6 +32,13 @@ const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: r
  */
 export function ThemeToggle() {
   const [theme, setTheme] = useState<ThemeId>(readTheme);
+
+  // Another switch on the page (header or mobile menu) may change the theme.
+  useEffect(() => {
+    const sync = (event: Event) => setTheme((event as CustomEvent<ThemeId>).detail);
+    window.addEventListener(THEME_EVENT, sync);
+    return () => window.removeEventListener(THEME_EVENT, sync);
+  }, []);
 
   const choose = (next: ThemeId, event: MouseEvent<HTMLButtonElement>) => {
     if (next === theme) {
