@@ -1,0 +1,111 @@
+.search {
+  max-width: 28rem;
+}
+
+/* ---------- List ---------- */
+
+.anulada {
+  opacity: 0.6;
+}
+
+.totalCell {
+  display: grid;
+  justify-items: end;
+  gap: 0.25rem;
+}
+
+.amount {
+  font-size: 0.92rem;
+}
+
+/* ---------- Sale form ---------- */
+
+.picker {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.picker select {
+  flex: 1;
+  min-width: 0;
+}
+
+.cantidad {
+  width: 6rem;
+}
+
+.noLines {
+  padding: 1.25rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  text-align: center;
+  color: var(--fg-muted);
+}
+
+.total {
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 1rem;
+  margin-top: 0.85rem;
+  color: var(--fg-muted);
+}
+
+.total strong {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+
+.tachado {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+/* ---------- Detail ---------- */
+
+.detalle {
+  display: grid;
+  gap: 1rem;
+}
+
+.meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+}
+
+.meta dt {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.notas {
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--line);
+  color: var(--fg-muted);
+  white-space: pre-line;
+}
+
+.confirmBox {
+  display: grid;
+  gap: 0.85rem;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, var(--red) 45%, var(--line));
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--red) 8%, transparent);
+}
+
+@media (max-width: 720px) {
+  .totalCell {
+    justify-items: start;
+  }
+
+  .picker {
+    flex-direction: column;
+  }
+}

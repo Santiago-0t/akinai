@@ -9,3 +9,10 @@ export function formatNumber(value: number): string {
 export function formatPesos(value: number): string {
   return `$ ${formatNumber(value)}`;
 }
+
+const dateTimeFormat = new Intl.DateTimeFormat("es-CO", { dateStyle: "medium", timeStyle: "short" });
+
+/** ISO timestamp → "26 nov 2026, 10:30 a. m." in the viewer's time zone. */
+export function formatDateTime(iso: string): string {
+  return dateTimeFormat.format(new Date(iso));
+}

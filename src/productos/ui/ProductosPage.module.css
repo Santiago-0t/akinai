@@ -36,23 +36,6 @@
   gap: 0.25rem;
 }
 
-.badge {
-  padding: 0.05rem 0.5rem;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  white-space: nowrap;
-}
-
-.badge[data-estado="bajo"] {
-  background: color-mix(in srgb, var(--yellow) 18%, transparent);
-  color: var(--yellow);
-}
-
-.badge[data-estado="agotado"] {
-  background: color-mix(in srgb, var(--red) 18%, transparent);
-  color: var(--red);
-}
-
 .warning {
   color: var(--yellow);
 }

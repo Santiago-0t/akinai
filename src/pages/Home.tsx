@@ -46,7 +46,7 @@ function Home() {
           lugar, sin hojas de cálculo sueltas.
         </p>
         <div className={cx(styles.actions, "reveal")} style={stagger(3)}>
-          <Link to="/ventas" className={buttonClass({ variant: "primary" })}>
+          <Link to="/ventas?nueva=1" className={buttonClass({ variant: "primary" })}>
             Registrar venta
           </Link>
           <Link to="/productos" className={buttonClass()}>

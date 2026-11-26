@@ -4,7 +4,7 @@ Base de un ERP pequeño para gestionar clientes, productos y ventas, hecho con R
 
 > *Akinai* (商い) significa «comercio, negocio» en japonés.
 
-> **Estado: fase 2 en curso.** Inicio, Clientes y Productos funcionan; Ventas todavía es un marcador de posición.
+> **Estado: fase 2 completa.** Inicio, Clientes, Productos y Ventas funcionan; el inicio de sesión todavía es un marcador de posición.
 
 ## Módulos
 
@@ -14,12 +14,16 @@ Base de un ERP pequeño para gestionar clientes, productos y ventas, hecho con R
 | `/login` | Inicio de sesión | Estructura |
 | `/clientes` | Clientes | Listo: listado, búsqueda, alta, edición y borrado |
 | `/productos` | Productos | Listo: catálogo, búsqueda, filtro de stock bajo, alta, edición y borrado |
-| `/ventas` | Ventas | Estructura |
+| `/ventas` | Ventas | Listo: registro con descuento de stock, historial, búsqueda y anulación |
 
-Clientes y productos se guardan por ahora en el `localStorage` del navegador, detrás de los puertos
-`ClienteRepository` y `ProductoRepository`; al llegar el backend solo cambia el adaptador en el
-`composition.ts` de cada módulo. Cada módulo (`src/clientes/`, `src/productos/`) se organiza en
-`domain/`, `application/`, `infrastructure/` y `ui/`; lo común vive en `src/shared/`.
+Clientes, productos y ventas se guardan por ahora en el `localStorage` del navegador, detrás de los
+puertos `ClienteRepository`, `ProductoRepository` y `VentaRepository`; al llegar el backend solo cambia
+el adaptador en el `composition.ts` de cada módulo. Cada módulo (`src/clientes/`, `src/productos/`,
+`src/ventas/`) se organiza en `domain/`, `application/`, `infrastructure/` y `ui/`; lo común vive
+en `src/shared/`.
+
+Las ventas no se borran: se **anulan**, quedan en el historial y devuelven su stock. Cada venta guarda
+una copia del nombre y el precio de sus productos, así que editar el catálogo no altera el historial.
 
 ## Estilos
 
@@ -34,7 +38,8 @@ CSS puro con **CSS Modules** (integrado en Vite, sin dependencias):
 
 ## Siguientes fases
 
-- Registro de ventas con cálculo de totales.
+- IVA y descuentos en las ventas.
+- Conectar los indicadores del inicio a los datos reales.
 - Autenticación y persistencia de datos.
 
 ## Ejecutar

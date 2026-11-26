@@ -1,6 +1,7 @@
 import { buttonClass } from "../../components/button.ts";
 import { cx } from "../../components/cx.ts";
 import { stagger } from "../../components/motion.ts";
+import primitives from "../../components/primitives.module.css";
 import table from "../../components/table.module.css";
 import { formatNumber, formatPesos } from "../../shared/format.ts";
 import { estadoStock, type EstadoStock, type Producto } from "../domain/producto.ts";
@@ -61,7 +62,10 @@ export function ProductoTable({ productos, onEdit, onDelete }: ProductoTableProp
                       {formatNumber(producto.stock)} {producto.unidad}
                     </span>
                     {estado !== "ok" && (
-                      <span className={styles.badge} data-estado={estado}>
+                      <span
+                        className={primitives.badge}
+                        data-tone={estado === "agotado" ? "danger" : "warning"}
+                      >
                         {ESTADO_LABEL[estado]}
                       </span>
                     )}
