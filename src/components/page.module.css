@@ -70,3 +70,17 @@
   margin-bottom: 0.75rem;
   color: var(--fg-muted);
 }
+
+@keyframes noticeIn {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+    filter: blur(4px);
+  }
+}
+
+/* The live region stays mounted; only the message inside is re-keyed and animated. */
+.notice > span {
+  display: inline-block;
+  animation: noticeIn 480ms var(--ease-spring);
+}

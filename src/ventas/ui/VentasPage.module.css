@@ -109,3 +109,16 @@
     flex-direction: column;
   }
 }
+
+@keyframes lineIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+    filter: blur(3px);
+  }
+}
+
+/* A product just added to the sale slides into the list. */
+.lineaNueva {
+  animation: lineIn 380ms var(--ease-spring);
+}

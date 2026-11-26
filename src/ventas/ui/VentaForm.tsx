@@ -6,6 +6,7 @@ import form from "../../components/form.module.css";
 import primitives from "../../components/primitives.module.css";
 import table from "../../components/table.module.css";
 import type { Producto } from "../../productos/domain/producto.ts";
+import { useCountUp } from "../../hooks/useCountUp.ts";
 import { formatNumber, formatPesos } from "../../shared/format.ts";
 import type { RegistrarResult } from "../application/ventaService.ts";
 import {
@@ -54,6 +55,7 @@ export function VentaForm({ productos, clientes, onSubmit, onCancel }: VentaForm
   };
 
   const total = lineas.reduce((sum, linea) => sum + subtotal(linea), 0);
+  const totalAnimado = useCountUp(total, 450);
   const hasLineErrors = lineas.some((linea) => lineError(linea) !== undefined);
 
   const clearLineError = (productoId: string) =>
@@ -192,7 +194,7 @@ export function VentaForm({ productos, clientes, onSubmit, onCancel }: VentaForm
                   const error = lineError(linea);
                   const inputId = `venta-cantidad-${linea.productoId}`;
                   return (
-                    <tr key={linea.productoId}>
+                    <tr key={linea.productoId} className={styles.lineaNueva}>
                       <td data-label="Producto">
                         <div>
                           <span className={table.primary}>{producto?.nombre ?? "Producto eliminado"}</span>
@@ -249,7 +251,7 @@ export function VentaForm({ productos, clientes, onSubmit, onCancel }: VentaForm
         )}
         <p className={styles.total} aria-live="polite">
           <span>Total</span>
-          <strong>{formatPesos(total)}</strong>
+          <strong>{formatPesos(totalAnimado)}</strong>
         </p>
       </div>
 

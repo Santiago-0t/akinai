@@ -15,6 +15,10 @@
   transform: translateY(-1px);
 }
 
+.button:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+}
+
 .button:disabled {
   cursor: progress;
   opacity: 0.6;
@@ -24,6 +28,25 @@
   background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* A light sweep crosses the button on hover. */
+.primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 45%) 50%, transparent 70%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+.primary:hover::after {
+  transform: translateX(120%);
+  transition: transform 750ms var(--ease-out);
 }
 
 .primary:hover {

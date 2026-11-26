@@ -1,7 +1,9 @@
 /* Decorative layer: the parent needs position: relative and isolation: isolate. */
 .petals {
   position: absolute;
-  inset: -3.5rem -2rem -2rem;
+  /* Bleed sideways up to 2rem, but never past the page gutter (AppShell main padding),
+     or phones get a horizontal scroll. */
+  inset: -3.5rem calc(-1 * min(2rem, max(1rem, 4vw))) -2rem;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;

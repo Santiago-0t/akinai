@@ -12,15 +12,26 @@ type KpiCardProps = {
   trend: string;
   accent: Accent;
   order: number;
+  /** Counting starts when true (the homepage waits for its intro). */
+  ready?: boolean;
 };
 
-export function KpiCard({ label, value, prefix = "", trend, accent, order }: KpiCardProps) {
-  const shown = useCountUp(value, 1400, order * 90);
+export function KpiCard({
+  label,
+  value,
+  prefix = "",
+  trend,
+  accent,
+  order,
+  ready = true,
+}: KpiCardProps) {
+  const shown = useCountUp(ready ? value : 0, 1400, order * 90);
 
   return (
     <article
       className={cx(styles.kpi, "reveal")}
       data-accent={accent}
+      data-spotlight
       style={stagger(order)}
     >
       <p className={styles.label}>{label}</p>

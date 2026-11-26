@@ -19,6 +19,21 @@
   letter-spacing: var(--display-tracking);
 }
 
+@keyframes wordIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.55em) rotate(3deg);
+    filter: blur(10px);
+  }
+}
+
+/* Each word rises out of a blur; --w (set in TSX) orders them. */
+.word {
+  display: inline-block;
+  animation: wordIn 900ms var(--ease-spring) backwards;
+  animation-delay: calc(140ms + var(--w, 0) * 110ms);
+}
+
 @keyframes shimmer {
   0%,
   100% {
@@ -36,6 +51,14 @@
   background-clip: text;
   color: transparent;
   animation: shimmer 8s ease-in-out infinite;
+}
+
+/* The accent is also a word: it rises in, then starts shimmering. */
+.accent.word {
+  animation:
+    wordIn 900ms var(--ease-spring) backwards,
+    shimmer 8s ease-in-out infinite;
+  animation-delay: calc(140ms + var(--w, 0) * 110ms), 1.2s;
 }
 
 .lead {
@@ -81,12 +104,19 @@
   align-items: center;
   gap: 1rem;
   padding: var(--pad);
-  transition: transform 120ms ease, border-color 120ms ease;
+  transition: transform 260ms var(--ease-out), border-color 200ms ease;
 }
 
 .module:hover {
   transform: translateX(3px);
   border-color: var(--tint);
+}
+
+/* Tilt towards the cursor (useSpotlight sets --rx and --ry). */
+@media (prefers-reduced-motion: no-preference) {
+  .module:hover {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateX(3px);
+  }
 }
 
 .moduleKanji {
@@ -178,4 +208,15 @@
 
 .activityAmount {
   color: var(--green);
+}
+
+/*
+ * During the entrance intro every animation on the page stays paused at its first
+ * frame, then resumes together when the intro reveals the page. !important beats the
+ * `animation` shorthands above, which reset the play state to running.
+ */
+.home[data-intro="playing"] *,
+.home[data-intro="playing"] *::before,
+.home[data-intro="playing"] *::after {
+  animation-play-state: paused !important;
 }

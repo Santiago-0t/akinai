@@ -1,0 +1,109 @@
+/*
+ * Global motion: page transitions (React <ViewTransition>), the cursor spotlight
+ * on [data-spotlight] surfaces, and the reduced-motion kill switch.
+ * View Transition pseudo-elements live on the document, so they cannot be CSS-module scoped.
+ */
+
+:root {
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-spring: cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+
+/* ---------- Page transitions ---------- */
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+    filter: blur(6px);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(8px);
+  }
+}
+
+::view-transition-old(.page) {
+  animation: page-out 200ms ease-in both;
+}
+
+::view-transition-new(.page) {
+  animation: page-in 460ms var(--ease-out) 60ms both;
+}
+
+/* The active nav pill glides between links. */
+::view-transition-group(.nav-pill) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-spring);
+}
+
+/* ---------- Cursor spotlight ---------- */
+
+/*
+ * useSpotlight() writes --mx/--my (cursor position) and --rx/--ry (tilt) on the
+ * hovered [data-spotlight] element. ::after is the inner glow, ::before lights the border.
+ */
+[data-spotlight] {
+  position: relative;
+  isolation: isolate;
+}
+
+[data-spotlight]::before,
+[data-spotlight]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+
+[data-spotlight]::after {
+  z-index: -1;
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--tint, var(--accent)) 14%, transparent),
+    transparent 70%
+  );
+}
+
+[data-spotlight]::before {
+  /* Sit over the 1px border so the ring lights the edge itself. */
+  inset: -1px;
+  padding: 1px;
+  background: radial-gradient(
+    180px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--tint, var(--accent)) 85%, transparent),
+    transparent 70%
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+[data-spotlight]:hover::before,
+[data-spotlight]:hover::after {
+  opacity: 1;
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

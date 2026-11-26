@@ -1,10 +1,11 @@
-import type { CSSProperties } from "react";
+import { useCallback, useState, type CSSProperties } from "react";
 import { Link } from "react-router";
 import { buttonClass } from "../components/button.ts";
 import { cx } from "../components/cx.ts";
 import { KpiCard } from "../components/KpiCard.tsx";
 import { stagger } from "../components/motion.ts";
 import primitives from "../components/primitives.module.css";
+import { SakuraIntro, shouldPlayIntro } from "../components/SakuraIntro.tsx";
 import { SakuraPetals } from "../components/SakuraPetals.tsx";
 import { MODULES, type Accent } from "../modules.ts";
 import styles from "./Home.module.css";
@@ -30,16 +31,37 @@ const ACTIVITY = [
 const KPI_START = 4;
 const LOWER_START = KPI_START + KPIS.length + 1;
 
+const wordDelay = (index: number) => ({ "--w": index }) as CSSProperties;
+
 function Home() {
+  // "hold": the intro covers the page; "reveal": it is opening and the page animates in.
+  const [intro, setIntro] = useState<"hold" | "reveal" | "done">(() =>
+    shouldPlayIntro() ? "hold" : "done",
+  );
+  const revealPage = useCallback(() => setIntro("reveal"), []);
+  const endIntro = useCallback(() => setIntro("done"), []);
+  const waiting = intro === "hold";
+
   return (
-    <div className={styles.home}>
+    // While the intro plays, the page underneath waits: its animations stay paused.
+    <div className={styles.home} data-intro={waiting ? "playing" : undefined}>
+      {intro !== "done" && <SakuraIntro onReveal={revealPage} onDone={endIntro} />}
       <section className={styles.hero}>
         <SakuraPetals />
         <p className={cx(primitives.eyebrow, "reveal")} style={stagger(0)}>
-          Fase 1 · vista previa
+          Fase 2 · vista previa
         </p>
-        <h1 className={cx(styles.title, "reveal")} style={stagger(1)}>
-          Tu negocio, <span className={styles.accent}>en orden.</span>
+        {/* Words rise out of a blur one after another; the accent keeps one gradient. */}
+        <h1 className={styles.title} aria-label="Tu negocio, en orden.">
+          <span className={styles.word} style={wordDelay(0)} aria-hidden="true">
+            Tu
+          </span>{" "}
+          <span className={styles.word} style={wordDelay(1)} aria-hidden="true">
+            negocio,
+          </span>{" "}
+          <span className={cx(styles.word, styles.accent)} style={wordDelay(2)} aria-hidden="true">
+            en orden.
+          </span>
         </h1>
         <p className={cx(styles.lead, "reveal")} style={stagger(2)}>
           <strong>akinai</strong> (商い, «comercio») reúne clientes, productos y ventas en un solo
@@ -62,7 +84,7 @@ function Home() {
         </div>
         <div className={styles.kpis}>
           {KPIS.map((kpi, index) => (
-            <KpiCard key={kpi.label} {...kpi} order={KPI_START + 1 + index} />
+            <KpiCard key={kpi.label} {...kpi} order={KPI_START + 1 + index} ready={!waiting} />
           ))}
         </div>
       </section>
@@ -79,6 +101,7 @@ function Home() {
                 to={module.path}
                 className={cx(styles.module, "reveal")}
                 data-accent={module.accent}
+                data-spotlight
                 style={stagger(LOWER_START + 1 + index)}
               >
                 <span className={styles.moduleKanji} aria-hidden="true">

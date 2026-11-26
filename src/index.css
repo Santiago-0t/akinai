@@ -3,6 +3,7 @@
  * shared by every component. Component styles live in *.module.css next to each component.
  */
 @import "./theme/theme.css";
+@import "./theme/motion.css";
 
 /* ---------- Layout tokens (Zen) ---------- */
 
@@ -17,7 +18,6 @@
   --shadow: 0 1px 2px color-mix(in srgb, var(--fg) 8%, transparent),
     0 8px 24px color-mix(in srgb, var(--fg) 6%, transparent);
   --accent: var(--blue);
-  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 /* Per-element accent: components set data-accent and read var(--tint). */
@@ -100,11 +100,4 @@ h2 {
 .reveal {
   animation: rise 640ms var(--ease-out) backwards;
   animation-delay: calc(var(--i, 0) * 90ms);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-    animation: none !important;
-  }
 }

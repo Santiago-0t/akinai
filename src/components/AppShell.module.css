@@ -10,6 +10,8 @@
   background: color-mix(in srgb, var(--bg) 88%, transparent);
   backdrop-filter: blur(10px);
   border-bottom: var(--border);
+  /* Keep the header out of the page cross-fade. */
+  view-transition-name: app-header;
 }
 
 .brand {
@@ -18,9 +20,27 @@
   gap: 0.5rem;
 }
 
+/* The kanji is "painted" left to right like a brush stroke on load. */
+@keyframes brush {
+  from {
+    clip-path: inset(0 100% 0 0);
+    filter: blur(2px);
+  }
+  60% {
+    filter: blur(0);
+  }
+}
+
 .brandKanji {
+  display: inline-block;
   font-size: 1.35rem;
   color: var(--accent);
+  animation: brush 1100ms var(--ease-out) 150ms backwards;
+  transition: transform 300ms var(--ease-spring);
+}
+
+.brand:hover .brandKanji {
+  transform: rotate(-6deg) scale(1.08);
 }
 
 .brandName {
@@ -37,20 +57,44 @@
 }
 
 .link {
+  position: relative;
+  isolation: isolate;
   padding: 0.35rem 0.75rem;
   border-radius: var(--radius-sm);
   color: var(--fg-muted);
+  transition: color 200ms ease;
 }
 
 .link:hover {
   color: var(--fg);
+}
+
+.link:not(.active):hover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
   background: var(--surface-sunken);
 }
 
 .active {
   color: var(--fg);
+}
+
+/* Sits behind the label; shared by name across links (see NavItem). */
+.pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
   background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.label {
+  position: relative;
+  display: inline-block;
 }
 
 .main {

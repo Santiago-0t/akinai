@@ -85,7 +85,7 @@ export function ClientesPage({ service = clienteService }: { service?: ClienteSe
       </header>
 
       <p className={page.notice} role="status" aria-live="polite">
-        {notice}
+        {notice && <span key={notice}>{notice}</span>}
       </p>
 
       {!loading && clientes.length === 0 ? (
