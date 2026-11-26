@@ -1,10 +1,9 @@
 import type { Accent } from "../modules.ts";
 import { useCountUp } from "../hooks/useCountUp.ts";
+import { formatNumber } from "../shared/format.ts";
 import { cx } from "./cx.ts";
 import styles from "./KpiCard.module.css";
 import { stagger } from "./motion.ts";
-
-const numberFormat = new Intl.NumberFormat("es-CO");
 
 type KpiCardProps = {
   label: string;
@@ -25,10 +24,10 @@ export function KpiCard({ label, value, prefix = "", trend, accent, order }: Kpi
       style={stagger(order)}
     >
       <p className={styles.label}>{label}</p>
-      <p className={styles.value} aria-label={`${prefix}${numberFormat.format(value)}`}>
+      <p className={styles.value} aria-label={`${prefix}${formatNumber(value)}`}>
         <span aria-hidden="true">
           {prefix}
-          {numberFormat.format(shown)}
+          {formatNumber(shown)}
         </span>
       </p>
       <p className={styles.trend}>{trend}</p>

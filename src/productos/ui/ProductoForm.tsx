@@ -1,0 +1,155 @@
+import { useId, useState, type FormEvent } from "react";
+import { buttonClass } from "../../components/button.ts";
+import { cx } from "../../components/cx.ts";
+import styles from "../../components/form.module.css";
+import primitives from "../../components/primitives.module.css";
+import type { SaveProductoResult } from "../application/productoService.ts";
+import {
+  DESCRIPCION_MAX,
+  UNIDADES,
+  type ProductoErrors,
+  type ProductoField,
+  type ProductoInput,
+  type Unidad,
+} from "../domain/producto.ts";
+
+type ProductoFormProps = {
+  initial: ProductoInput;
+  categorias: readonly string[];
+  submitLabel: string;
+  onSubmit: (input: ProductoInput) => Promise<SaveProductoResult>;
+  onCancel: () => void;
+};
+
+export function ProductoForm({
+  initial,
+  categorias,
+  submitLabel,
+  onSubmit,
+  onCancel,
+}: ProductoFormProps) {
+  const [values, setValues] = useState<ProductoInput>(initial);
+  const [errors, setErrors] = useState<ProductoErrors>({});
+  const [saving, setSaving] = useState(false);
+  const categoriasId = useId();
+
+  const set = (field: ProductoField, value: string) => {
+    setValues((current) => ({ ...current, [field]: value }));
+    setErrors(({ [field]: _cleared, ...rest }) => rest);
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    // currentTarget is null once the handler awaits, so keep the form now.
+    const form = event.currentTarget;
+    setSaving(true);
+    const result = await onSubmit(values);
+    setSaving(false);
+    if (!result.ok) {
+      setErrors(result.errors);
+      const firstInvalid = Object.keys(result.errors).find((key) => key !== "general");
+      if (firstInvalid) {
+        form.querySelector<HTMLElement>(`[name="${firstInvalid}"]`)?.focus();
+      }
+    }
+  };
+
+  const field = (name: ProductoField) => ({
+    id: `producto-${name}`,
+    name,
+    className: primitives.input,
+    value: values[name],
+    onChange: (e: { target: { value: string } }) => set(name, e.target.value),
+    "aria-invalid": errors[name] ? true : undefined,
+    "aria-describedby": errors[name] ? `producto-${name}-error` : undefined,
+  });
+
+  const error = (name: ProductoField) =>
+    errors[name] && (
+      <p id={`producto-${name}-error`} className={styles.error}>
+        {errors[name]}
+      </p>
+    );
+
+  const required = <span className={styles.required}>*</span>;
+
+  return (
+    <form className={styles.form} noValidate onSubmit={handleSubmit}>
+      {errors.general && (
+        <p className={styles.alert} role="alert">
+          {errors.general}
+        </p>
+      )}
+
+      <div className={styles.field}>
+        <label htmlFor="producto-codigo">Código {required}</label>
+        <input {...field("codigo")} autoFocus autoComplete="off" />
+        {error("codigo")}
+      </div>
+
+      <div className={styles.field}>
+        <label htmlFor="producto-categoria">Categoría</label>
+        <input {...field("categoria")} list={categoriasId} autoComplete="off" />
+        <datalist id={categoriasId}>
+          {categorias.map((categoria) => (
+            <option key={categoria} value={categoria} />
+          ))}
+        </datalist>
+        {error("categoria")}
+      </div>
+
+      <div className={cx(styles.field, styles.wide)}>
+        <label htmlFor="producto-nombre">Nombre {required}</label>
+        <input {...field("nombre")} autoComplete="off" />
+        {error("nombre")}
+      </div>
+
+      <div className={styles.field}>
+        <label htmlFor="producto-precio">Precio (pesos) {required}</label>
+        <input {...field("precio")} inputMode="numeric" placeholder="12.500" />
+        {error("precio")}
+      </div>
+
+      <div className={styles.field}>
+        <label htmlFor="producto-unidad">Unidad de venta</label>
+        <select
+          {...field("unidad")}
+          onChange={(e) => set("unidad", e.target.value as Unidad)}
+        >
+          {UNIDADES.map((unidad) => (
+            <option key={unidad.id} value={unidad.id}>
+              {unidad.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className={styles.field}>
+        <label htmlFor="producto-stock">Stock {required}</label>
+        <input {...field("stock")} inputMode="numeric" />
+        {error("stock")}
+      </div>
+
+      <div className={styles.field}>
+        <label htmlFor="producto-stockMinimo">Stock mínimo</label>
+        <input {...field("stockMinimo")} inputMode="numeric" />
+        {error("stockMinimo")}
+      </div>
+
+      <div className={cx(styles.field, styles.wide)}>
+        <label htmlFor="producto-descripcion">Descripción</label>
+        <textarea {...field("descripcion")} rows={3} maxLength={DESCRIPCION_MAX} />
+        {error("descripcion")}
+      </div>
+
+      <div className={styles.actions}>
+        <button type="button" className={buttonClass()} onClick={onCancel}>
+          Cancelar
+        </button>
+        <button type="submit" className={buttonClass({ variant: "primary" })} disabled={saving}>
+          {saving ? "Guardando…" : submitLabel}
+        </button>
+      </div>
+    </form>
+  );
+}

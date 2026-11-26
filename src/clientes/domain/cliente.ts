@@ -96,8 +96,3 @@ export function validateCliente(raw: ClienteInput): ClienteErrors {
 
   return errors;
 }
-
-/** Lowercase without accents, for sorting and searching. */
-export function foldText(text: string): string {
-  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
-}

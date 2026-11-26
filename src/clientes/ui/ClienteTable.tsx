@@ -1,7 +1,7 @@
 import { buttonClass } from "../../components/button.ts";
 import { stagger } from "../../components/motion.ts";
 import type { Cliente } from "../domain/cliente.ts";
-import styles from "./ClienteTable.module.css";
+import styles from "../../components/table.module.css";
 
 type ClienteTableProps = {
   clientes: readonly Cliente[];

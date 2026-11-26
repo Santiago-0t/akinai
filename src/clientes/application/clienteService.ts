@@ -1,5 +1,5 @@
+import { compareText, matchesQuery } from "../../shared/text.ts";
 import {
-  foldText,
   normalizeClienteInput,
   validateCliente,
   type Cliente,
@@ -19,8 +19,7 @@ export type ClienteService = {
 
 const DUPLICATE_DOCUMENT = "Ya existe un cliente con este documento.";
 
-const byName = (a: Cliente, b: Cliente) =>
-  foldText(a.nombre).localeCompare(foldText(b.nombre), "es");
+const byName = (a: Cliente, b: Cliente) => compareText(a.nombre, b.nombre);
 
 function takesDocument(clientes: Cliente[], input: ClienteInput, exceptId?: string): boolean {
   return clientes.some(
@@ -78,13 +77,5 @@ export function createClienteService(
 
 /** Filters by name, document, email or city, ignoring case and accents. */
 export function searchClientes(clientes: readonly Cliente[], query: string): Cliente[] {
-  const needle = foldText(query.trim());
-  if (!needle) {
-    return [...clientes];
-  }
-  return clientes.filter((c) =>
-    [c.nombre, c.numeroDocumento, c.email, c.ciudad].some((field) =>
-      foldText(field).includes(needle),
-    ),
-  );
+  return clientes.filter((c) => matchesQuery([c.nombre, c.numeroDocumento, c.email, c.ciudad], query));
 }

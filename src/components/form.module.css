@@ -41,7 +41,7 @@
 }
 
 .actions {
-  composes: actions from "../../components/primitives.module.css";
+  composes: actions from "./primitives.module.css";
   grid-column: 1 / -1;
   margin-top: 0.5rem;
 }

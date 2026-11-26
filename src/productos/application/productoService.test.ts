@@ -1,0 +1,175 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import type { ProductoInput } from "../domain/producto.ts";
+import { LocalStorageProductoRepository } from "../infrastructure/localStorageProductoRepository.ts";
+import {
+  createProductoService,
+  filterProductos,
+  resumenInventario,
+  type ProductoService,
+} from "./productoService.ts";
+
+class MemoryStorage implements Pick<Storage, "getItem" | "setItem"> {
+  readonly data = new Map<string, string>();
+  getItem(key: string) {
+    return this.data.get(key) ?? null;
+  }
+  setItem(key: string, value: string) {
+    this.data.set(key, value);
+  }
+}
+
+const input = (overrides: Partial<ProductoInput> = {}): ProductoInput => ({
+  codigo: "CUA-A5",
+  nombre: "Cuaderno A5",
+  categoria: "Papelería",
+  unidad: "und",
+  precio: "12500",
+  stock: "40",
+  stockMinimo: "10",
+  descripcion: "",
+  ...overrides,
+});
+
+let storage: MemoryStorage;
+let service: ProductoService;
+
+beforeEach(() => {
+  storage = new MemoryStorage();
+  service = createProductoService(new LocalStorageProductoRepository(storage));
+});
+
+describe("productoService", () => {
+  it("starts with no products", async () => {
+    expect(await service.list()).toEqual([]);
+  });
+
+  it("creates a product with parsed numbers, an id and a creation date", async () => {
+    const result = await service.create(input({ precio: "12.500" }));
+
+    expect(result.ok).toBe(true);
+    const [producto] = await service.list();
+    expect(producto).toMatchObject({ codigo: "CUA-A5", precio: 12500, stock: 40, stockMinimo: 10 });
+    expect(producto.id).toEqual(expect.any(String));
+    expect(Number.isNaN(Date.parse(producto.creadoEn))).toBe(false);
+  });
+
+  it("persists products so a new service over the same storage sees them", async () => {
+    await service.create(input());
+
+    const reopened = createProductoService(new LocalStorageProductoRepository(storage));
+    expect((await reopened.list()).map((p) => p.codigo)).toEqual(["CUA-A5"]);
+  });
+
+  it("keeps clients and products in separate storage keys", async () => {
+    await service.create(input());
+
+    expect([...storage.data.keys()]).toEqual(["akinai.productos"]);
+  });
+
+  it("lists products sorted by name, ignoring case and accents", async () => {
+    await service.create(input({ codigo: "1", nombre: "tijeras" }));
+    await service.create(input({ codigo: "2", nombre: "Álbum" }));
+    await service.create(input({ codigo: "3", nombre: "Borrador" }));
+
+    expect((await service.list()).map((p) => p.nombre)).toEqual(["Álbum", "Borrador", "tijeras"]);
+  });
+
+  it("rejects an invalid product without saving it", async () => {
+    const result = await service.create(input({ precio: "" }));
+
+    expect(result).toEqual({ ok: false, errors: { precio: "El precio es obligatorio." } });
+    expect(await service.list()).toEqual([]);
+  });
+
+  it("rejects a duplicate code, ignoring case", async () => {
+    await service.create(input());
+    const result = await service.create(input({ nombre: "Otro", codigo: "cua-a5" }));
+
+    expect(result).toEqual({
+      ok: false,
+      errors: { codigo: "Ya existe un producto con este código." },
+    });
+    expect(await service.list()).toHaveLength(1);
+  });
+
+  it("updates a product and keeps its id and creation date", async () => {
+    await service.create(input());
+    const [original] = await service.list();
+
+    const result = await service.update(original.id, input({ stock: "35" }));
+
+    expect(result.ok).toBe(true);
+    expect((await service.list())[0]).toEqual({ ...original, stock: 35 });
+  });
+
+  it("lets a product keep its own code when updating", async () => {
+    await service.create(input());
+    const [original] = await service.list();
+
+    expect((await service.update(original.id, input({ nombre: "Cuaderno A5 rayado" }))).ok).toBe(
+      true,
+    );
+  });
+
+  it("rejects an update that takes another product's code", async () => {
+    await service.create(input({ codigo: "A" }));
+    await service.create(input({ codigo: "B", nombre: "Borrador" }));
+    const borrador = (await service.list()).find((p) => p.nombre === "Borrador")!;
+
+    expect(await service.update(borrador.id, input({ codigo: "A", nombre: "Borrador" }))).toEqual({
+      ok: false,
+      errors: { codigo: "Ya existe un producto con este código." },
+    });
+  });
+
+  it("reports an update of a product that no longer exists", async () => {
+    expect(await service.update("missing", input())).toEqual({
+      ok: false,
+      errors: { general: "El producto ya no existe." },
+    });
+  });
+
+  it("removes a product", async () => {
+    await service.create(input());
+    const [producto] = await service.list();
+
+    await service.remove(producto.id);
+
+    expect(await service.list()).toEqual([]);
+  });
+
+  it("ignores corrupt stored data instead of crashing", async () => {
+    storage.setItem("akinai.productos", "{not json");
+
+    expect(await service.list()).toEqual([]);
+  });
+});
+
+describe("filterProductos", () => {
+  it("matches name, code and category ignoring case and accents, and filters low stock", async () => {
+    await service.create(input({ codigo: "CUA-A5", nombre: "Cuaderno A5", categoria: "Papelería", stock: "40" }));
+    await service.create(input({ codigo: "BOR-01", nombre: "Borrador", categoria: "Útiles", stock: "3" }));
+    await service.create(input({ codigo: "TIJ-01", nombre: "Tijeras", categoria: "Útiles", stock: "0" }));
+    const productos = await service.list();
+    const codes = (query: string, soloStockBajo = false) =>
+      filterProductos(productos, { query, soloStockBajo }).map((p) => p.codigo);
+
+    expect(codes("cuaderno")).toEqual(["CUA-A5"]);
+    expect(codes("bor-01")).toEqual(["BOR-01"]);
+    expect(codes("utiles")).toEqual(["BOR-01", "TIJ-01"]);
+    expect(codes("  ")).toEqual(["BOR-01", "CUA-A5", "TIJ-01"]);
+    expect(codes("", true)).toEqual(["BOR-01", "TIJ-01"]);
+    expect(codes("tijeras", true)).toEqual(["TIJ-01"]);
+    expect(codes("cuaderno", true)).toEqual([]);
+  });
+});
+
+describe("resumenInventario", () => {
+  it("counts products and how many need restocking", async () => {
+    await service.create(input({ codigo: "A", stock: "40" }));
+    await service.create(input({ codigo: "B", stock: "3" }));
+    await service.create(input({ codigo: "C", stock: "0" }));
+
+    expect(resumenInventario(await service.list())).toEqual({ total: 3, stockBajo: 2 });
+  });
+});

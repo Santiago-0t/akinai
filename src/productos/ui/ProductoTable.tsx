@@ -1,0 +1,95 @@
+import { buttonClass } from "../../components/button.ts";
+import { cx } from "../../components/cx.ts";
+import { stagger } from "../../components/motion.ts";
+import table from "../../components/table.module.css";
+import { formatNumber, formatPesos } from "../../shared/format.ts";
+import { estadoStock, type EstadoStock, type Producto } from "../domain/producto.ts";
+import styles from "./ProductosPage.module.css";
+
+const ESTADO_LABEL: Record<Exclude<EstadoStock, "ok">, string> = {
+  agotado: "Agotado",
+  bajo: "Stock bajo",
+};
+
+type ProductoTableProps = {
+  productos: readonly Producto[];
+  onEdit: (producto: Producto) => void;
+  onDelete: (producto: Producto) => void;
+};
+
+export function ProductoTable({ productos, onEdit, onDelete }: ProductoTableProps) {
+  return (
+    <div className={table.wrap}>
+      <table className={table.table}>
+        <thead>
+          <tr>
+            <th scope="col">Producto</th>
+            <th scope="col">Código</th>
+            <th scope="col" className={table.numeric}>
+              Precio
+            </th>
+            <th scope="col" className={table.numeric}>
+              Stock
+            </th>
+            <th scope="col">
+              <span className="visually-hidden">Acciones</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {productos.map((producto, index) => {
+            const estado = estadoStock(producto);
+            return (
+              <tr key={producto.id} className="reveal" style={stagger(Math.min(index, 10))}>
+                <td data-label="Producto">
+                  <div>
+                    <span className={table.primary}>{producto.nombre}</span>
+                    {producto.categoria && (
+                      <span className={table.secondary}>{producto.categoria}</span>
+                    )}
+                  </div>
+                </td>
+                <td data-label="Código" className={table.mono}>
+                  {producto.codigo}
+                </td>
+                <td data-label="Precio" className={cx(table.mono, table.numeric)}>
+                  {formatPesos(producto.precio)}
+                </td>
+                <td data-label="Stock" className={table.numeric}>
+                  <div className={styles.stock}>
+                    <span className={table.mono}>
+                      {formatNumber(producto.stock)} {producto.unidad}
+                    </span>
+                    {estado !== "ok" && (
+                      <span className={styles.badge} data-estado={estado}>
+                        {ESTADO_LABEL[estado]}
+                      </span>
+                    )}
+                  </div>
+                </td>
+                <td className={table.actions}>
+                  <button
+                    type="button"
+                    className={buttonClass({ size: "small" })}
+                    onClick={() => onEdit(producto)}
+                    aria-label={`Editar ${producto.nombre}`}
+                  >
+                    Editar
+                  </button>
+                  <button
+                    type="button"
+                    className={buttonClass({ variant: "danger", size: "small" })}
+                    onClick={() => onDelete(producto)}
+                    aria-label={`Eliminar ${producto.nombre}`}
+                  >
+                    Eliminar
+                  </button>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}

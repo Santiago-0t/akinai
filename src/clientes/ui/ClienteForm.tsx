@@ -11,7 +11,7 @@ import {
   type ClienteInput,
   type TipoDocumento,
 } from "../domain/cliente.ts";
-import styles from "./ClienteForm.module.css";
+import styles from "../../components/form.module.css";
 
 type ClienteFormProps = {
   initial: ClienteInput;

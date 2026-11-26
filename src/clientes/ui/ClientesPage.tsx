@@ -11,7 +11,7 @@ import { emptyClienteInput, type Cliente, type ClienteInput } from "../domain/cl
 import { ClienteForm } from "./ClienteForm.tsx";
 import { ClienteTable } from "./ClienteTable.tsx";
 import styles from "./ClientesPage.module.css";
-import { useClientes } from "./useClientes.ts";
+import { useCrud } from "../../shared/useCrud.ts";
 
 type Editing = { mode: "create" } | { mode: "edit"; cliente: Cliente } | null;
 
@@ -20,7 +20,7 @@ function toInput({ id: _id, creadoEn: _creadoEn, ...input }: Cliente): ClienteIn
 }
 
 export function ClientesPage({ service = clienteService }: { service?: ClienteService }) {
-  const { clientes, loading, create, update, remove } = useClientes(service);
+  const { items: clientes, loading, create, update, remove } = useCrud(service);
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<Cliente | null>(null);
