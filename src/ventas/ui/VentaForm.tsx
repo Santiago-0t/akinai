@@ -5,6 +5,7 @@ import { cx } from "../../components/cx.ts";
 import form from "../../components/form.module.css";
 import primitives from "../../components/primitives.module.css";
 import table from "../../components/table.module.css";
+import { NumberStepper } from "../../components/NumberStepper.tsx";
 import type { Producto } from "../../productos/domain/producto.ts";
 import { useCountUp } from "../../hooks/useCountUp.ts";
 import { formatNumber, formatPesos } from "../../shared/format.ts";
@@ -213,15 +214,20 @@ export function VentaForm({ productos, clientes, onSubmit, onCancel }: VentaForm
                           <label htmlFor={inputId} className="visually-hidden">
                             Cantidad de {producto?.nombre}
                           </label>
-                          <input
-                            id={inputId}
-                            className={cx(primitives.input, styles.cantidad)}
-                            inputMode="numeric"
-                            value={linea.cantidad}
-                            onChange={(e) => setCantidad(linea.productoId, e.target.value)}
-                            aria-invalid={error ? true : undefined}
-                            aria-describedby={error ? `${inputId}-error` : undefined}
-                          />
+                          <div className={styles.cantidad}>
+                            <NumberStepper
+                              id={inputId}
+                              name={inputId}
+                              label={`cantidad de ${producto?.nombre ?? "producto"}`}
+                              value={linea.cantidad}
+                              onChange={(value) => setCantidad(linea.productoId, value)}
+                              min={1}
+                              // The + button stops at the available stock.
+                              max={producto?.stock}
+                              aria-invalid={error ? true : undefined}
+                              aria-describedby={error ? `${inputId}-error` : undefined}
+                            />
+                          </div>
                           {error && (
                             <p id={`${inputId}-error`} className={form.error}>
                               {error}

@@ -1,3 +1,4 @@
+import { CHARSETS, charsetMessage, isAllowed } from "../../shared/charset.ts";
 import { formatNumber } from "../../shared/format.ts";
 
 export const UNIDADES = [
@@ -54,7 +55,6 @@ export const CATEGORIA_MAX = 60;
 export const DESCRIPCION_MAX = 500;
 const PRECIO_MAX = 1_000_000_000_000;
 
-const CODIGO_PATTERN = /^[0-9A-Za-z-]+$/;
 // Whole pesos, optionally grouped with dots: 12500 or 12.500 or 1.250.000.
 const PRECIO_PATTERN = /^(\d+|\d{1,3}(\.\d{3})+)$/;
 const ENTERO_PATTERN = /^\d+$/;
@@ -66,8 +66,8 @@ export function emptyProductoInput(): ProductoInput {
     categoria: "",
     unidad: "und",
     precio: "",
-    stock: "0",
-    stockMinimo: "0",
+    stock: "",
+    stockMinimo: "",
     descripcion: "",
   };
 }
@@ -103,8 +103,9 @@ export function toProductoInput(producto: Producto): ProductoInput {
     categoria: producto.categoria,
     unidad: producto.unidad,
     precio: formatNumber(producto.precio),
-    stock: String(producto.stock),
-    stockMinimo: String(producto.stockMinimo),
+    // Zero stays empty so the field shows its 0 placeholder instead of a 0 to delete.
+    stock: producto.stock === 0 ? "" : String(producto.stock),
+    stockMinimo: producto.stockMinimo === 0 ? "" : String(producto.stockMinimo),
     descripcion: producto.descripcion,
   };
 }
@@ -120,8 +121,8 @@ export function validateProducto(input: ProductoInput): ProductoErrors {
 
   if (!codigo) {
     errors.codigo = "El código es obligatorio.";
-  } else if (!CODIGO_PATTERN.test(codigo)) {
-    errors.codigo = "Use solo letras, números y guiones.";
+  } else if (!isAllowed(CHARSETS.codigo, codigo)) {
+    errors.codigo = charsetMessage(CHARSETS.codigo);
   } else if (codigo.length > CODIGO_MAX) {
     errors.codigo = `El código admite como máximo ${CODIGO_MAX} caracteres.`;
   }
@@ -130,10 +131,14 @@ export function validateProducto(input: ProductoInput): ProductoErrors {
     errors.nombre = "El nombre es obligatorio.";
   } else if (nombre.length > NOMBRE_MAX) {
     errors.nombre = `El nombre admite como máximo ${NOMBRE_MAX} caracteres.`;
+  } else if (!isAllowed(CHARSETS.nombre, nombre)) {
+    errors.nombre = charsetMessage(CHARSETS.nombre);
   }
 
   if (input.categoria.trim().length > CATEGORIA_MAX) {
     errors.categoria = `La categoría admite como máximo ${CATEGORIA_MAX} caracteres.`;
+  } else if (!isAllowed(CHARSETS.categoria, input.categoria.trim())) {
+    errors.categoria = charsetMessage(CHARSETS.categoria);
   }
 
   if (!precio) {
@@ -142,9 +147,8 @@ export function validateProducto(input: ProductoInput): ProductoErrors {
     errors.precio = "Escriba el precio en pesos, sin decimales; por ejemplo 12500 o 12.500.";
   }
 
-  if (!stock) {
-    errors.stock = "El stock es obligatorio.";
-  } else if (!ENTERO_PATTERN.test(stock)) {
+  // An empty stock means 0: the field shows 0 only as its placeholder.
+  if (stock && !ENTERO_PATTERN.test(stock)) {
     errors.stock = "El stock debe ser un número entero, 0 o mayor.";
   }
 

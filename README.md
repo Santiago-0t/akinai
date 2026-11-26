@@ -25,6 +25,16 @@ en `src/shared/`.
 Las ventas no se borran: se **anulan**, quedan en el historial y devuelven su stock. Cada venta guarda
 una copia del nombre y el precio de sus productos, así que editar el catálogo no altera el historial.
 
+Los formularios solo aceptan los caracteres válidos de cada campo (precios con dígitos y punto de miles,
+documentos según su tipo, nombres con letras, números y `. , - & ' ( )`…). La regla vive en un solo lugar,
+`src/shared/charset.ts`: los formularios la usan para bloquear lo que se escribe o pega, y el dominio para
+validar los datos lleguen por donde lleguen.
+
+Campos especiales: la **ciudad** se autocompleta con los 1.122 municipios de la DIVIPOLA del DANE
+(`src/shared/data/municipiosColombia.ts`, se descarga al enfocar el campo; para actualizarla:
+`node scripts/generate-municipios.mjs`), el **precio** se escribe con formato de pesos colombianos y el
+**stock** usa botones − / + (o las flechas del teclado), con el 0 solo como texto de ejemplo.
+
 ## Estilos
 
 CSS puro con **CSS Modules** (integrado en Vite, sin dependencias):

@@ -1,9 +1,13 @@
 import { useState, type FormEvent } from "react";
+import { Autocomplete, type Suggestions } from "../../components/Autocomplete.tsx";
 import { buttonClass } from "../../components/button.ts";
+import { restrictInput } from "../../components/restrictInput.ts";
+import { CHARSETS, sanitize } from "../../shared/charset.ts";
 import { cx } from "../../components/cx.ts";
 import primitives from "../../components/primitives.module.css";
 import type { SaveResult } from "../application/clienteService.ts";
 import {
+  DOCUMENTO_RULES,
   NOTAS_MAX,
   TIPOS_DOCUMENTO,
   type ClienteErrors,
@@ -12,6 +16,13 @@ import {
   type TipoDocumento,
 } from "../domain/cliente.ts";
 import styles from "../../components/form.module.css";
+
+/** The 1,122 DIVIPOLA municipalities load on first focus, in their own chunk. */
+const loadCiudades = (): Promise<Suggestions> =>
+  import("../../shared/data/municipiosColombia.ts").then((data) => ({
+    all: data.CIUDADES,
+    initial: data.CAPITALES,
+  }));
 
 type ClienteFormProps = {
   initial: ClienteInput;
@@ -28,6 +39,12 @@ export function ClienteForm({ initial, submitLabel, onSubmit, onCancel }: Client
   const set = (field: ClienteField, value: string) => {
     setValues((current) => ({ ...current, [field]: value }));
     setErrors(({ [field]: _cleared, ...rest }) => rest);
+  };
+
+  // Switching the document type cleans the number already typed with the new rules.
+  const changeTipo = (tipo: TipoDocumento) => {
+    set("tipoDocumento", tipo);
+    set("numeroDocumento", sanitize(DOCUMENTO_RULES[tipo].charset, values.numeroDocumento));
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -78,7 +95,7 @@ export function ClienteForm({ initial, submitLabel, onSubmit, onCancel }: Client
           {...field("nombre")}
           autoFocus
           autoComplete="organization"
-          onChange={(e) => set("nombre", e.target.value)}
+          {...restrictInput(CHARSETS.nombre, (value) => set("nombre", value))}
         />
         {error("nombre")}
       </div>
@@ -87,7 +104,7 @@ export function ClienteForm({ initial, submitLabel, onSubmit, onCancel }: Client
         <label htmlFor="cliente-tipoDocumento">Tipo de documento</label>
         <select
           {...field("tipoDocumento")}
-          onChange={(e) => set("tipoDocumento", e.target.value as TipoDocumento)}
+          onChange={(e) => changeTipo(e.target.value as TipoDocumento)}
         >
           {TIPOS_DOCUMENTO.map((tipo) => (
             <option key={tipo.id} value={tipo.id}>
@@ -104,7 +121,9 @@ export function ClienteForm({ initial, submitLabel, onSubmit, onCancel }: Client
         <input
           {...field("numeroDocumento")}
           inputMode="text"
-          onChange={(e) => set("numeroDocumento", e.target.value)}
+          {...restrictInput(DOCUMENTO_RULES[values.tipoDocumento].charset, (value) =>
+            set("numeroDocumento", value),
+          )}
         />
         {error("numeroDocumento")}
       </div>
@@ -115,7 +134,7 @@ export function ClienteForm({ initial, submitLabel, onSubmit, onCancel }: Client
           {...field("email")}
           type="email"
           autoComplete="email"
-          onChange={(e) => set("email", e.target.value)}
+          {...restrictInput(CHARSETS.email, (value) => set("email", value))}
         />
         {error("email")}
       </div>
@@ -126,18 +145,25 @@ export function ClienteForm({ initial, submitLabel, onSubmit, onCancel }: Client
           {...field("telefono")}
           type="tel"
           autoComplete="tel"
-          onChange={(e) => set("telefono", e.target.value)}
+          {...restrictInput(CHARSETS.telefono, (value) => set("telefono", value))}
         />
         {error("telefono")}
       </div>
 
       <div className={cx(styles.field, styles.wide)}>
         <label htmlFor="cliente-ciudad">Ciudad</label>
-        <input
-          {...field("ciudad")}
-          autoComplete="address-level2"
-          onChange={(e) => set("ciudad", e.target.value)}
+        <Autocomplete
+          id="cliente-ciudad"
+          name="ciudad"
+          value={values.ciudad}
+          onChange={(value) => set("ciudad", value)}
+          loadSuggestions={loadCiudades}
+          charset={CHARSETS.ciudad}
+          placeholder="Escriba para buscar, por ejemplo Medellín"
+          aria-invalid={errors.ciudad ? true : undefined}
+          aria-describedby={errors.ciudad ? "cliente-ciudad-error" : undefined}
         />
+        {error("ciudad")}
       </div>
 
       <div className={cx(styles.field, styles.wide)}>

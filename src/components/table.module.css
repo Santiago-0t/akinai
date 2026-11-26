@@ -107,6 +107,11 @@
     border-top: var(--border);
   }
 
+  /* Let cell content shrink to the value column instead of overflowing it. */
+  .table td > * {
+    min-width: 0;
+  }
+
   .table td[data-label]::before {
     content: attr(data-label);
     font-size: 0.72rem;

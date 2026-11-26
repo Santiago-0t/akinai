@@ -47,6 +47,14 @@ describe("validateProducto", () => {
     });
   });
 
+  it("rejects names and categories with symbols", () => {
+    expect(validateProducto({ ...valid, nombre: "Cuaderno A5 (rayado), 100 h." })).toEqual({});
+    expect(validateProducto({ ...valid, nombre: "Cuaderno */5", categoria: "Útiles!" })).toEqual({
+      nombre: "Use solo letras, números, espacios y . , - & ' ( )",
+      categoria: "Use solo letras, números, espacios y guiones.",
+    });
+  });
+
   it("requires the name", () => {
     expect(validateProducto({ ...valid, nombre: "" })).toEqual({
       nombre: "El nombre es obligatorio.",
@@ -65,9 +73,11 @@ describe("validateProducto", () => {
     });
   });
 
-  it("requires the stock", () => {
-    expect(validateProducto({ ...valid, stock: "" })).toEqual({
-      stock: "El stock es obligatorio.",
+  it("treats an empty stock as 0, since 0 is only the placeholder", () => {
+    expect(validateProducto({ ...valid, stock: "" })).toEqual({});
+    expect(normalizeProductoInput({ ...valid, stock: "", stockMinimo: "" })).toMatchObject({
+      stock: 0,
+      stockMinimo: 0,
     });
   });
 
@@ -130,6 +140,12 @@ describe("estadoStock", () => {
 });
 
 describe("toProductoInput", () => {
+  it("leaves zero stock empty so the field shows its 0 placeholder", () => {
+    expect(
+      toProductoInput({ id: "1", creadoEn: "2026-11-26T00:00:00.000Z", ...normalizeProductoInput(valid), stock: 0, stockMinimo: 0 }),
+    ).toMatchObject({ stock: "", stockMinimo: "" });
+  });
+
   it("formats stored numbers back into form text, grouping the price", () => {
     expect(
       toProductoInput({
@@ -150,7 +166,7 @@ describe("toProductoInput", () => {
       categoria: "",
       unidad: "caja",
       precio: "1.250.000",
-      stock: "0",
+      stock: "",
       stockMinimo: "5",
       descripcion: "",
     });

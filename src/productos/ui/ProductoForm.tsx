@@ -3,6 +3,10 @@ import { buttonClass } from "../../components/button.ts";
 import { cx } from "../../components/cx.ts";
 import styles from "../../components/form.module.css";
 import primitives from "../../components/primitives.module.css";
+import { MoneyInput } from "../../components/MoneyInput.tsx";
+import { NumberStepper } from "../../components/NumberStepper.tsx";
+import { restrictInput } from "../../components/restrictInput.ts";
+import { CHARSETS, type Charset } from "../../shared/charset.ts";
 import type { SaveProductoResult } from "../application/productoService.ts";
 import {
   DESCRIPCION_MAX,
@@ -12,6 +16,13 @@ import {
   type ProductoInput,
   type Unidad,
 } from "../domain/producto.ts";
+
+/** Characters each field accepts; fields not listed (descripción) take free text. */
+const FIELD_CHARSETS: Partial<Record<ProductoField, Charset>> = {
+  codigo: CHARSETS.codigo,
+  nombre: CHARSETS.nombre,
+  categoria: CHARSETS.categoria,
+};
 
 type ProductoFormProps = {
   initial: ProductoInput;
@@ -59,7 +70,14 @@ export function ProductoForm({
     name,
     className: primitives.input,
     value: values[name],
-    onChange: (e: { target: { value: string } }) => set(name, e.target.value),
+    ...(FIELD_CHARSETS[name]
+      ? restrictInput(FIELD_CHARSETS[name], (value) => set(name, value))
+      : { onChange: (e: { target: { value: string } }) => set(name, e.target.value) }),
+    "aria-invalid": errors[name] ? true : undefined,
+    "aria-describedby": errors[name] ? `producto-${name}-error` : undefined,
+  });
+
+  const describedBy = (name: ProductoField) => ({
     "aria-invalid": errors[name] ? true : undefined,
     "aria-describedby": errors[name] ? `producto-${name}-error` : undefined,
   });
@@ -106,7 +124,14 @@ export function ProductoForm({
 
       <div className={styles.field}>
         <label htmlFor="producto-precio">Precio (pesos) {required}</label>
-        <input {...field("precio")} inputMode="numeric" placeholder="12.500" />
+        <MoneyInput
+          id="producto-precio"
+          name="precio"
+          value={values.precio}
+          onChange={(value) => set("precio", value)}
+          placeholder="12.500"
+          {...describedBy("precio")}
+        />
         {error("precio")}
       </div>
 
@@ -125,14 +150,28 @@ export function ProductoForm({
       </div>
 
       <div className={styles.field}>
-        <label htmlFor="producto-stock">Stock {required}</label>
-        <input {...field("stock")} inputMode="numeric" />
+        <label htmlFor="producto-stock">Stock</label>
+        <NumberStepper
+          id="producto-stock"
+          name="stock"
+          label="stock"
+          value={values.stock}
+          onChange={(value) => set("stock", value)}
+          {...describedBy("stock")}
+        />
         {error("stock")}
       </div>
 
       <div className={styles.field}>
         <label htmlFor="producto-stockMinimo">Stock mínimo</label>
-        <input {...field("stockMinimo")} inputMode="numeric" />
+        <NumberStepper
+          id="producto-stockMinimo"
+          name="stockMinimo"
+          label="stock mínimo"
+          value={values.stockMinimo}
+          onChange={(value) => set("stockMinimo", value)}
+          {...describedBy("stockMinimo")}
+        />
         {error("stockMinimo")}
       </div>
 

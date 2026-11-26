@@ -31,7 +31,8 @@
 }
 
 .cantidad {
-  width: 6rem;
+  width: 9.5rem;
+  max-width: 100%;
 }
 
 .noLines {

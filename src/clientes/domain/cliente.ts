@@ -1,3 +1,5 @@
+import { CHARSETS, charsetMessage, isAllowed, type Charset } from "../../shared/charset.ts";
+
 export const TIPOS_DOCUMENTO = [
   { id: "CC", label: "Cédula de ciudadanía" },
   { id: "NIT", label: "NIT" },
@@ -6,6 +8,17 @@ export const TIPOS_DOCUMENTO = [
 ] as const;
 
 export type TipoDocumento = (typeof TIPOS_DOCUMENTO)[number]["id"];
+
+/** Characters each document type accepts, and the message when others appear. */
+export const DOCUMENTO_RULES: Record<TipoDocumento, { charset: Charset; message: string }> = {
+  CC: { charset: CHARSETS.documentoNumerico, message: "La cédula solo admite números." },
+  NIT: {
+    charset: CHARSETS.documentoNit,
+    message: "El NIT solo admite números y guion, por ejemplo 900123456-7.",
+  },
+  CE: { charset: CHARSETS.documentoAlfanumerico, message: "Use solo letras y números." },
+  PAS: { charset: CHARSETS.documentoAlfanumerico, message: "Use solo letras y números." },
+};
 
 /** Editable fields, as typed in the form. */
 export type ClienteInput = {
@@ -32,7 +45,6 @@ export type ClienteErrors = Partial<Record<ClienteField | "general", string>>;
 export const NOMBRE_MAX = 120;
 export const NOTAS_MAX = 500;
 
-const DOCUMENTO_PATTERN = /^[0-9A-Za-z-]+$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TELEFONO_PATTERN = /^\+?[0-9\s-]+$/;
 
@@ -69,15 +81,20 @@ export function validateCliente(raw: ClienteInput): ClienteErrors {
     errors.nombre = "El nombre es obligatorio.";
   } else if (input.nombre.length > NOMBRE_MAX) {
     errors.nombre = `El nombre admite como máximo ${NOMBRE_MAX} caracteres.`;
+  } else if (!isAllowed(CHARSETS.nombre, input.nombre)) {
+    errors.nombre = charsetMessage(CHARSETS.nombre);
   }
 
   if (!input.numeroDocumento) {
     errors.numeroDocumento = "El número de documento es obligatorio.";
-  } else if (!DOCUMENTO_PATTERN.test(input.numeroDocumento)) {
-    errors.numeroDocumento = "Use solo letras, números y guiones.";
+  } else {
+    const rule = DOCUMENTO_RULES[input.tipoDocumento];
+    if (!isAllowed(rule.charset, input.numeroDocumento)) {
+      errors.numeroDocumento = rule.message;
+    }
   }
 
-  if (input.email && !EMAIL_PATTERN.test(input.email)) {
+  if (input.email && (!EMAIL_PATTERN.test(input.email) || !isAllowed(CHARSETS.email, input.email))) {
     errors.email = "Escriba un email válido, por ejemplo nombre@empresa.com.";
   }
 
@@ -88,6 +105,10 @@ export function validateCliente(raw: ClienteInput): ClienteErrors {
     } else if (digits < 7 || digits > 15) {
       errors.telefono = "El teléfono debe tener entre 7 y 15 dígitos.";
     }
+  }
+
+  if (input.ciudad && !isAllowed(CHARSETS.ciudad, input.ciudad)) {
+    errors.ciudad = charsetMessage(CHARSETS.ciudad);
   }
 
   if (input.notas.length > NOTAS_MAX) {

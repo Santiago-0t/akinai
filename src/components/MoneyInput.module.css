@@ -1,0 +1,30 @@
+.wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.symbol,
+.currency {
+  position: absolute;
+  pointer-events: none;
+  color: var(--fg-muted);
+}
+
+.symbol {
+  left: 0.8rem;
+  font-weight: 600;
+}
+
+.currency {
+  right: 0.8rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+
+.input {
+  padding-left: 1.8rem;
+  padding-right: 3.2rem;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}

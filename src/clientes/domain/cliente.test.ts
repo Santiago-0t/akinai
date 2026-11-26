@@ -40,9 +40,38 @@ describe("validateCliente", () => {
     });
   });
 
-  it("rejects document numbers with symbols other than hyphens", () => {
+  it("accepts only digits and a hyphen in a NIT", () => {
     expect(validateCliente({ ...valid, numeroDocumento: "900.123.456" })).toEqual({
-      numeroDocumento: "Use solo letras, números y guiones.",
+      numeroDocumento: "El NIT solo admite números y guion, por ejemplo 900123456-7.",
+    });
+  });
+
+  it("accepts only digits in a cédula de ciudadanía", () => {
+    expect(validateCliente({ ...valid, tipoDocumento: "CC", numeroDocumento: "1020-30" })).toEqual({
+      numeroDocumento: "La cédula solo admite números.",
+    });
+    expect(validateCliente({ ...valid, tipoDocumento: "CC", numeroDocumento: "1020304050" })).toEqual({});
+  });
+
+  it("accepts letters and digits in a cédula de extranjería or passport", () => {
+    expect(validateCliente({ ...valid, tipoDocumento: "PAS", numeroDocumento: "AB123456" })).toEqual({});
+    expect(validateCliente({ ...valid, tipoDocumento: "CE", numeroDocumento: "E-1234" })).toEqual({
+      numeroDocumento: "Use solo letras y números.",
+    });
+  });
+
+  it("rejects names with symbols outside letters, digits, spaces and . , - & ' ( )", () => {
+    expect(validateCliente({ ...valid, nombre: "Pérez & Cía. S.A.S." })).toEqual({});
+    expect(validateCliente({ ...valid, nombre: "Roble */ <b>" })).toEqual({
+      nombre: "Use solo letras, números, espacios y . , - & ' ( )",
+    });
+  });
+
+  it("rejects cities with digits or symbols", () => {
+    expect(validateCliente({ ...valid, ciudad: "Bogotá, D.C." })).toEqual({});
+    expect(validateCliente({ ...valid, ciudad: "Armenia, Quindío" })).toEqual({});
+    expect(validateCliente({ ...valid, ciudad: "Cali 2" })).toEqual({
+      ciudad: "Use solo letras, espacios y . , - '",
     });
   });
 
