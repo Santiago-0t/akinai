@@ -30,7 +30,8 @@
   accent-color: var(--yellow);
 }
 
-.stock {
+.stock,
+.precio {
   display: grid;
   justify-items: end;
   gap: 0.25rem;
@@ -46,7 +47,8 @@
 }
 
 @media (max-width: 720px) {
-  .stock {
+  .stock,
+  .precio {
     justify-items: start;
   }
 }

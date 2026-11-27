@@ -27,6 +27,7 @@ const input = (overrides: Partial<ProductoInput> = {}): ProductoInput => ({
   stock: "40",
   stockMinimo: "10",
   descripcion: "",
+  tarifaIva: 19,
   ...overrides,
 });
 
@@ -136,6 +137,34 @@ describe("productoService", () => {
     await service.remove(producto.id);
 
     expect(await service.list()).toEqual([]);
+  });
+
+  it("reads products saved before IVA rates existed as 19 %", async () => {
+    storage.setItem(
+      "akinai.productos",
+      JSON.stringify([
+        {
+          id: "old",
+          creadoEn: "2026-11-01T00:00:00.000Z",
+          codigo: "CUA-A5",
+          nombre: "Cuaderno A5",
+          categoria: "",
+          unidad: "und",
+          precio: 12500,
+          stock: 40,
+          stockMinimo: 10,
+          descripcion: "",
+        },
+      ]),
+    );
+
+    expect((await service.list())[0]).toMatchObject({ id: "old", tarifaIva: 19 });
+  });
+
+  it("stores the chosen IVA rate", async () => {
+    await service.create(input({ tarifaIva: 5 }));
+
+    expect((await service.list())[0].tarifaIva).toBe(5);
   });
 
   it("ignores corrupt stored data instead of crashing", async () => {

@@ -25,6 +25,9 @@ en `src/shared/`.
 Las ventas no se borran: se **anulan**, quedan en el historial y devuelven su stock. Cada venta guarda
 una copia del nombre y el precio de sus productos, así que editar el catálogo no altera el historial.
 
+Cada producto tiene su **tarifa de IVA** (19 %, 5 % o exento) y su precio ya la incluye: es lo que paga el
+cliente. Los productos guardados antes de existir la tarifa se leen con 19 %.
+
 Los formularios solo aceptan los caracteres válidos de cada campo (precios con dígitos y punto de miles,
 documentos según su tipo, nombres con letras, números y `. , - & ' ( )`…). La regla vive en un solo lugar,
 `src/shared/charset.ts`: los formularios la usan para bloquear lo que se escribe o pega, y el dominio para

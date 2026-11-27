@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  emptyProductoInput,
   estadoStock,
   toProductoInput,
   normalizeProductoInput,
@@ -16,6 +17,7 @@ const valid: ProductoInput = {
   stock: "40",
   stockMinimo: "10",
   descripcion: "",
+  tarifaIva: 19,
 };
 
 describe("validateProducto", () => {
@@ -119,6 +121,24 @@ describe("normalizeProductoInput", () => {
       stock: 40,
       stockMinimo: 0,
       descripcion: "",
+      tarifaIva: 19,
+    });
+  });
+});
+
+describe("tarifa de IVA", () => {
+  it("defaults new products to 19 %", () => {
+    expect(emptyProductoInput().tarifaIva).toBe(19);
+  });
+
+  it.each([19, 5, 0] as const)("accepts and keeps the %i rate", (tarifaIva) => {
+    expect(validateProducto({ ...valid, tarifaIva })).toEqual({});
+    expect(normalizeProductoInput({ ...valid, tarifaIva }).tarifaIva).toBe(tarifaIva);
+  });
+
+  it("rejects a rate outside the list", () => {
+    expect(validateProducto({ ...valid, tarifaIva: 16 as never })).toEqual({
+      tarifaIva: "Elija una tarifa de IVA válida.",
     });
   });
 });
@@ -159,6 +179,7 @@ describe("toProductoInput", () => {
         stock: 0,
         stockMinimo: 5,
         descripcion: "",
+        tarifaIva: 5,
       }),
     ).toEqual({
       codigo: "CUA-A5",
@@ -169,6 +190,7 @@ describe("toProductoInput", () => {
       stock: "",
       stockMinimo: "5",
       descripcion: "",
+      tarifaIva: 5,
     });
   });
 

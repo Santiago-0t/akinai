@@ -12,6 +12,21 @@ export const UNIDADES = [
 
 export type Unidad = (typeof UNIDADES)[number]["id"];
 
+/** Colombian IVA rates. Prices already include IVA; the rate only splits base and tax. */
+export const TARIFAS_IVA = [
+  { id: 19, label: "19 %" },
+  { id: 5, label: "5 %" },
+  { id: 0, label: "Exento" },
+] as const;
+
+export type TarifaIva = (typeof TARIFAS_IVA)[number]["id"];
+
+export const TARIFA_IVA_DEFAULT: TarifaIva = 19;
+
+export function isTarifaIva(value: unknown): value is TarifaIva {
+  return TARIFAS_IVA.some((tarifa) => tarifa.id === value);
+}
+
 /** Editable fields as typed in the form; numbers arrive as text. */
 export type ProductoInput = {
   codigo: string;
@@ -22,6 +37,7 @@ export type ProductoInput = {
   stock: string;
   stockMinimo: string;
   descripcion: string;
+  tarifaIva: TarifaIva;
 };
 
 /** Validated, normalised fields. Prices are whole pesos. */
@@ -34,6 +50,7 @@ export type ProductoData = {
   stock: number;
   stockMinimo: number;
   descripcion: string;
+  tarifaIva: TarifaIva;
 };
 
 export type Producto = ProductoData & {
@@ -69,6 +86,7 @@ export function emptyProductoInput(): ProductoInput {
     stock: "",
     stockMinimo: "",
     descripcion: "",
+    tarifaIva: TARIFA_IVA_DEFAULT,
   };
 }
 
@@ -92,6 +110,7 @@ export function normalizeProductoInput(input: ProductoInput): ProductoData {
     stock: parseEntero(input.stock),
     stockMinimo: parseEntero(input.stockMinimo),
     descripcion: input.descripcion.trim(),
+    tarifaIva: input.tarifaIva,
   };
 }
 
@@ -107,6 +126,7 @@ export function toProductoInput(producto: Producto): ProductoInput {
     stock: producto.stock === 0 ? "" : String(producto.stock),
     stockMinimo: producto.stockMinimo === 0 ? "" : String(producto.stockMinimo),
     descripcion: producto.descripcion,
+    tarifaIva: producto.tarifaIva,
   };
 }
 
@@ -154,6 +174,10 @@ export function validateProducto(input: ProductoInput): ProductoErrors {
 
   if (stockMinimo && !ENTERO_PATTERN.test(stockMinimo)) {
     errors.stockMinimo = "El stock mínimo debe ser un número entero, 0 o mayor.";
+  }
+
+  if (!isTarifaIva(input.tarifaIva)) {
+    errors.tarifaIva = "Elija una tarifa de IVA válida.";
   }
 
   if (input.descripcion.trim().length > DESCRIPCION_MAX) {

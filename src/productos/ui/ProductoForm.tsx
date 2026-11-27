@@ -11,6 +11,7 @@ import { CHARSETS, type Charset } from "../../shared/charset.ts";
 import type { SaveProductoResult } from "../application/productoService.ts";
 import {
   DESCRIPCION_MAX,
+  TARIFAS_IVA,
   UNIDADES,
   type ProductoErrors,
   type ProductoField,
@@ -45,7 +46,7 @@ export function ProductoForm({
   const [saving, setSaving] = useState(false);
   const categoriasId = useId();
 
-  const set = (field: ProductoField, value: string) => {
+  const set = <F extends ProductoField>(field: F, value: ProductoInput[F]) => {
     setValues((current) => ({ ...current, [field]: value }));
     setErrors(({ [field]: _cleared, ...rest }) => rest);
   };
@@ -134,6 +135,19 @@ export function ProductoForm({
           {...describedBy("precio")}
         />
         {error("precio")}
+      </div>
+
+      <div className={styles.field}>
+        <label htmlFor="producto-tarifaIva">IVA incluido en el precio</label>
+        <Select
+          id="producto-tarifaIva"
+          name="tarifaIva"
+          value={String(values.tarifaIva)}
+          options={TARIFAS_IVA.map((tarifa) => ({ value: String(tarifa.id), label: tarifa.label }))}
+          onChange={(tarifa) => set("tarifaIva", Number(tarifa) as ProductoInput["tarifaIva"])}
+          {...describedBy("tarifaIva")}
+        />
+        {error("tarifaIva")}
       </div>
 
       <div className={styles.field}>

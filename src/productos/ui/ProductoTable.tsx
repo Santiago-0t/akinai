@@ -1,5 +1,4 @@
 import { buttonClass } from "../../components/button.ts";
-import { cx } from "../../components/cx.ts";
 import { stagger } from "../../components/motion.ts";
 import primitives from "../../components/primitives.module.css";
 import table from "../../components/table.module.css";
@@ -53,8 +52,13 @@ export function ProductoTable({ productos, onEdit, onDelete }: ProductoTableProp
                 <td data-label="Código" className={table.mono}>
                   {producto.codigo}
                 </td>
-                <td data-label="Precio" className={cx(table.mono, table.numeric)}>
-                  {formatPesos(producto.precio)}
+                <td data-label="Precio" className={table.numeric}>
+                  <div className={styles.precio}>
+                    <span className={table.mono}>{formatPesos(producto.precio)}</span>
+                    <span className={table.secondary}>
+                      {producto.tarifaIva === 0 ? "Exento de IVA" : `IVA ${producto.tarifaIva} % incl.`}
+                    </span>
+                  </div>
                 </td>
                 <td data-label="Stock" className={table.numeric}>
                   <div className={styles.stock}>
