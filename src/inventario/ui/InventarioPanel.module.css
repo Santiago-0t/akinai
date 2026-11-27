@@ -90,7 +90,8 @@
   color: var(--fg-muted);
 }
 
-.historial {
+/* Two classes: must win over the shared table wrap, which clips vertically. */
+.panel .historial {
   max-height: 18rem;
   overflow-y: auto;
 }
@@ -102,7 +103,7 @@
 
 @media (max-width: 720px) {
   /* On phones the dialog itself scrolls; a second scroll box inside would be cramped. */
-  .historial {
+  .panel .historial {
     max-height: none;
   }
 }

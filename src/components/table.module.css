@@ -2,6 +2,10 @@
 .wrap {
   composes: card from "./primitives.module.css";
   overflow-x: auto;
+  /* overflow-x: auto turns the vertical axis into auto too. Rows enter rising from
+     14px below (.reveal), which for about a second overflowed the bottom and flashed
+     a vertical scrollbar. The table never needs to scroll vertically: clip instead. */
+  overflow-y: hidden;
 }
 
 .table {
