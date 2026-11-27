@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   emptyProductoInput,
   estadoStock,
+  margen,
   toProductoInput,
   normalizeProductoInput,
   validateProducto,
@@ -162,7 +163,7 @@ describe("estadoStock", () => {
 describe("toProductoInput", () => {
   it("leaves zero stock empty so the field shows its 0 placeholder", () => {
     expect(
-      toProductoInput({ id: "1", creadoEn: "2026-11-26T00:00:00.000Z", ...normalizeProductoInput(valid), stock: 0, stockMinimo: 0 }),
+      toProductoInput({ id: "1", creadoEn: "2026-11-26T00:00:00.000Z", costo: 0, ...normalizeProductoInput(valid), stock: 0, stockMinimo: 0 }),
     ).toMatchObject({ stock: "", stockMinimo: "" });
   });
 
@@ -180,6 +181,7 @@ describe("toProductoInput", () => {
         stockMinimo: 5,
         descripcion: "",
         tarifaIva: 5,
+        costo: 0,
       }),
     ).toEqual({
       codigo: "CUA-A5",
@@ -198,9 +200,24 @@ describe("toProductoInput", () => {
     const text = toProductoInput({
       id: "1",
       creadoEn: "2026-11-26T00:00:00.000Z",
+      costo: 0,
       ...normalizeProductoInput(valid),
     });
     expect(validateProducto(text)).toEqual({});
     expect(normalizeProductoInput(text)).toEqual(normalizeProductoInput(valid));
+  });
+});
+
+describe("margen", () => {
+  it("is the share of the price left after the cost", () => {
+    expect(margen({ precio: 11900, costo: 8925 })).toBe(25);
+  });
+
+  it("is null while the cost is unknown", () => {
+    expect(margen({ precio: 11900, costo: 0 })).toBeNull();
+  });
+
+  it("can be negative when selling below cost", () => {
+    expect(margen({ precio: 1000, costo: 1200 })).toBe(-20);
   });
 });

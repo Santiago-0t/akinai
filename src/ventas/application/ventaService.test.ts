@@ -34,6 +34,7 @@ const producto = (overrides: Partial<Producto>): Producto => ({
   stockMinimo: 10,
   descripcion: "",
   tarifaIva: 19,
+  costo: 0,
   ...overrides,
 });
 

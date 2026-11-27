@@ -57,6 +57,11 @@ export type Producto = ProductoData & {
   id: string;
   /** ISO 8601 timestamp. */
   creadoEn: string;
+  /**
+   * Weighted-average unit cost in whole pesos, IVA included like the price. Set by
+   * purchases only; 0 means unknown (no purchase recorded yet).
+   */
+  costo: number;
 };
 
 export type ProductoField = keyof ProductoInput;
@@ -193,4 +198,15 @@ export function estadoStock({ stock, stockMinimo }: Pick<ProductoData, "stock" |
     return "agotado";
   }
   return stock <= stockMinimo ? "bajo" : "ok";
+}
+
+/**
+ * Share of the price left after the cost, as a percentage with one decimal
+ * (11.900 sold, 8.925 cost → 25). null while the cost is unknown.
+ */
+export function margen({ precio, costo }: Pick<Producto, "precio" | "costo">): number | null {
+  if (costo <= 0 || precio <= 0) {
+    return null;
+  }
+  return Math.round(((precio - costo) / precio) * 1000) / 10;
 }

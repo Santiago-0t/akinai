@@ -197,6 +197,26 @@ describe("productoService", () => {
     expect(await movimientos()).toHaveLength(1);
   });
 
+  it("starts new products without a known cost and keeps the cost when updating", async () => {
+    await service.create(input());
+    const [creado] = await service.list();
+    expect(creado.costo).toBe(0);
+
+    await new LocalStorageProductoRepository(storage).save({ ...creado, costo: 1200 });
+    const result = await service.update(creado.id, input({ nombre: "Cuaderno A5 rayado" }));
+
+    expect(result.ok && result.producto.costo).toBe(1200);
+  });
+
+  it("reads products saved before costs existed with cost 0 (unknown)", async () => {
+    storage.setItem(
+      "akinai.productos",
+      JSON.stringify([{ id: "old", creadoEn: "", codigo: "A", nombre: "A", categoria: "", unidad: "und", precio: 100, stock: 1, stockMinimo: 0, descripcion: "", tarifaIva: 19 }]),
+    );
+
+    expect((await service.list())[0].costo).toBe(0);
+  });
+
   it("stores the chosen IVA rate", async () => {
     await service.create(input({ tarifaIva: 5 }));
 

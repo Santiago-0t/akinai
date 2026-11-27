@@ -26,6 +26,7 @@ const cuaderno: Producto = {
   stockMinimo: 10,
   descripcion: "",
   tarifaIva: 19,
+  costo: 0,
 };
 
 let storage: MemoryStorage;
@@ -131,6 +132,15 @@ describe("inventarioService.historial", () => {
     await service.registrarEntrada("p1", { cantidad: "1", motivo: "Segunda" });
 
     expect((await service.historial("p1")).map((m) => m.motivo)).toEqual(["Segunda", "Primera"]);
+  });
+
+  it("reads movements saved before purchases existed without a purchase number", async () => {
+    storage.setItem(
+      "akinai.movimientos",
+      JSON.stringify([{ id: "old", productoId: "p1", codigo: "CUA-A5", nombre: "Cuaderno A5", unidad: "und", fecha: "2026-11-20T10:00:00.000Z", tipo: "venta", cantidad: -1, stockAnterior: 41, stockNuevo: 40, motivo: "", ventaNumero: 1 }]),
+    );
+
+    expect((await service.historial("p1"))[0].compraNumero).toBeNull();
   });
 
   it("ignores corrupt stored data instead of crashing", async () => {

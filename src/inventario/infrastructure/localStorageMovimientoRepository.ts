@@ -9,4 +9,12 @@ export class LocalStorageMovimientoRepository
   constructor(storage?: KeyValueStorage) {
     super("akinai.movimientos", storage);
   }
+
+  /** Movements saved before purchases existed have no purchase number. */
+  override async findAll(): Promise<Movimiento[]> {
+    return (await super.findAll()).map((movimiento) => ({
+      ...movimiento,
+      compraNumero: movimiento.compraNumero ?? null,
+    }));
+  }
 }

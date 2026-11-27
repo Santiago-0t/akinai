@@ -60,7 +60,7 @@ export function createProductoService(
       return { ok: false, errors: { codigo: DUPLICATE_CODE } };
     }
     const creadoEn = now().toISOString();
-    const producto: Producto = { ...data, id: newId(), creadoEn };
+    const producto: Producto = { ...data, id: newId(), creadoEn, costo: 0 };
     if (movimientos && producto.stock > 0) {
       // Saved with 0, then raised to its stock by the "inicial" movement that explains it.
       await moverStock(

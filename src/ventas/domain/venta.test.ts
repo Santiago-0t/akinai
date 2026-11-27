@@ -21,6 +21,7 @@ const cuaderno: Producto = {
   stockMinimo: 10,
   descripcion: "",
   tarifaIva: 19,
+  costo: 0,
 };
 
 describe("crearLinea", () => {

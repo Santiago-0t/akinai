@@ -14,6 +14,7 @@ const cuaderno: Producto = {
   stockMinimo: 10,
   descripcion: "",
   tarifaIva: 19,
+  costo: 0,
 };
 
 describe("aplicarMovimiento", () => {
@@ -39,6 +40,7 @@ describe("aplicarMovimiento", () => {
       stockNuevo: 37,
       motivo: "",
       ventaNumero: 4,
+      compraNumero: null,
     });
   });
 });
@@ -98,11 +100,17 @@ describe("validateAjuste", () => {
 
 describe("describirMovimiento", () => {
   it("names each kind of movement", () => {
-    const base = { motivo: "", ventaNumero: null };
+    const base = { motivo: "", ventaNumero: null, compraNumero: null };
     expect(describirMovimiento({ ...base, tipo: "inicial" })).toBe("Stock inicial");
     expect(describirMovimiento({ ...base, tipo: "entrada", motivo: "Compra" })).toBe("Entrada · Compra");
     expect(describirMovimiento({ ...base, tipo: "ajuste", motivo: "Conteo" })).toBe("Ajuste · Conteo");
     expect(describirMovimiento({ ...base, tipo: "venta", ventaNumero: 4 })).toBe("Venta #4");
     expect(describirMovimiento({ ...base, tipo: "anulacion", ventaNumero: 4 })).toBe("Anulación de la venta #4");
+    expect(describirMovimiento({ ...base, tipo: "compra", compraNumero: 3, motivo: "Papelería Central" })).toBe(
+      "Compra #3 · Papelería Central",
+    );
+    expect(describirMovimiento({ ...base, tipo: "anulacion-compra", compraNumero: 3, motivo: "Papelería Central" })).toBe(
+      "Anulación de la compra #3",
+    );
   });
 });

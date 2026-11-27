@@ -1,10 +1,17 @@
 import type { Producto, Unidad } from "../../productos/domain/producto.ts";
 
 /**
- * Why a product's stock changed: its initial stock, a purchase or other entry, a
- * manual adjustment after a count, a sale, or the cancellation of a sale.
+ * Why a product's stock changed: its initial stock, a manual entry, a manual
+ * adjustment after a count, a sale or its cancellation, a purchase or its cancellation.
  */
-export type TipoMovimiento = "inicial" | "entrada" | "ajuste" | "venta" | "anulacion";
+export type TipoMovimiento =
+  | "inicial"
+  | "entrada"
+  | "ajuste"
+  | "venta"
+  | "anulacion"
+  | "compra"
+  | "anulacion-compra";
 
 /** One stock change. Code, name and unit are copied so the history survives catalog edits. */
 export type Movimiento = {
@@ -20,10 +27,12 @@ export type Movimiento = {
   cantidad: number;
   stockAnterior: number;
   stockNuevo: number;
-  /** Required for entries and adjustments; empty otherwise. */
+  /** Required for entries and adjustments; the supplier's name for purchases; empty otherwise. */
   motivo: string;
   /** Sale behind a sale or cancellation movement. */
   ventaNumero: number | null;
+  /** Purchase behind a purchase or purchase-cancellation movement. */
+  compraNumero: number | null;
 };
 
 export type MovimientoDatos = {
@@ -31,6 +40,7 @@ export type MovimientoDatos = {
   stockNuevo: number;
   motivo?: string;
   ventaNumero?: number | null;
+  compraNumero?: number | null;
 };
 
 export type EntradaInput = { cantidad: string; motivo: string };
@@ -45,7 +55,7 @@ const ENTERO = /^\d+$/;
 /** The product with its new stock, and the movement that records the change. */
 export function aplicarMovimiento(
   producto: Producto,
-  { tipo, stockNuevo, motivo = "", ventaNumero = null }: MovimientoDatos,
+  { tipo, stockNuevo, motivo = "", ventaNumero = null, compraNumero = null }: MovimientoDatos,
   id: string,
   fecha: string,
 ): { producto: Producto; movimiento: Movimiento } {
@@ -64,6 +74,7 @@ export function aplicarMovimiento(
       stockNuevo,
       motivo: motivo.trim(),
       ventaNumero,
+      compraNumero,
     },
   };
 }
@@ -112,7 +123,8 @@ export function describirMovimiento({
   tipo,
   motivo,
   ventaNumero,
-}: Pick<Movimiento, "tipo" | "motivo" | "ventaNumero">): string {
+  compraNumero,
+}: Pick<Movimiento, "tipo" | "motivo" | "ventaNumero" | "compraNumero">): string {
   switch (tipo) {
     case "inicial":
       return "Stock inicial";
@@ -124,5 +136,9 @@ export function describirMovimiento({
       return `Venta #${ventaNumero}`;
     case "anulacion":
       return `Anulación de la venta #${ventaNumero}`;
+    case "compra":
+      return motivo ? `Compra #${compraNumero} · ${motivo}` : `Compra #${compraNumero}`;
+    case "anulacion-compra":
+      return `Anulación de la compra #${compraNumero}`;
   }
 }
