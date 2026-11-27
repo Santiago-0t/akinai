@@ -174,6 +174,46 @@ describe("compraService.anular", () => {
     expect((await movimientos.findAll()).at(-1)).toMatchObject({ tipo: "anulacion-compra", cantidad: -10, compraNumero: 1 });
   });
 
+  it("restores an unknown cost (0) when the purchase is cancelled", async () => {
+    await productos.save(producto({ id: "p3", codigo: "LEG-1", nombre: "Heredado", stock: 20, costo: 0 }));
+    const registered = await service.registrar({ proveedorId: "s1", facturaProveedor: "", lineas: [{ productoId: "p3", cantidad: 10, costoUnitario: 1400 }], notas: "" });
+    if (!registered.ok) throw new Error("not registered");
+    expect((await productoActual("p3")).costo).toBe(1400);
+
+    await service.anular(registered.compra.id);
+
+    expect(await productoActual("p3")).toMatchObject({ stock: 20, costo: 0 });
+  });
+
+  it("restores the previous cost even after sales in between", async () => {
+    // Stock 10 at $1.000; buy 10 at $3.000 → $2.000; sell 5; cancel the purchase.
+    const registered = await service.registrar({ proveedorId: "s1", facturaProveedor: "", lineas: [{ productoId: "p1", cantidad: 10, costoUnitario: 3000 }], notas: "" });
+    if (!registered.ok) throw new Error("not registered");
+    await productos.save({ ...(await productoActual("p1")), stock: 15 });
+
+    await service.anular(registered.compra.id);
+
+    expect(await productoActual("p1")).toMatchObject({ stock: 5, costo: 1000 });
+  });
+
+  it("keeps the current cost when a later purchase already changed it", async () => {
+    const line = (costoUnitario: number) => [{ productoId: "p1", cantidad: 10, costoUnitario }];
+    const first = await service.registrar({ proveedorId: "s1", facturaProveedor: "", lineas: line(3000), notas: "" });
+    if (!first.ok) throw new Error("not registered");
+    await service.registrar({ proveedorId: "s1", facturaProveedor: "", lineas: line(1000), notas: "" });
+    const costoActual = (await productoActual("p1")).costo;
+
+    await service.anular(first.compra.id);
+
+    expect(await productoActual("p1")).toMatchObject({ stock: 20, costo: costoActual });
+  });
+
+  it("stores on each line the cost before and after the purchase", async () => {
+    const result = await service.registrar({ proveedorId: "s1", facturaProveedor: "", lineas: [{ productoId: "p1", cantidad: 10, costoUnitario: 1400 }], notas: "" });
+
+    expect(result.ok && result.compra.lineas[0]).toMatchObject({ costoAnterior: 1000, costoResultante: 1200 });
+  });
+
   it("refuses when part of that stock was already sold, without writing anything", async () => {
     const registered = await service.registrar({ proveedorId: "s1", facturaProveedor: "", lineas: [{ productoId: "p2", cantidad: 5, costoUnitario: 600 }], notas: "" });
     if (!registered.ok) throw new Error("not registered");

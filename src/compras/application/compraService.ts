@@ -5,9 +5,8 @@ import type { ProveedorRepository } from "../../proveedores/domain/proveedorRepo
 import { matchesQuery } from "../../shared/text.ts";
 import {
   NOTAS_MAX,
-  costoPromedio,
+  costoTrasAnular,
   crearLineaCompra,
-  revertirCosto,
   validateCantidadCompra,
   validateCosto,
   validateFactura,
@@ -125,10 +124,9 @@ export function createCompraService(
 
     for (const linea of lineas) {
       const producto = catalog.get(linea.productoId)!;
-      const costo = costoPromedio(producto, linea.cantidad, linea.costoUnitario);
       await moverStock(
         { productos, movimientos },
-        { ...producto, costo },
+        { ...producto, costo: linea.costoResultante },
         { tipo: "compra", stockNuevo: producto.stock + linea.cantidad, motivo: proveedorNombre, compraNumero: numero },
         newId(),
         compra.fecha,
@@ -164,7 +162,7 @@ export function createCompraService(
       const producto = catalog.get(linea.productoId);
       // A product deleted after the purchase has no stock to take back.
       if (producto) {
-        const costo = revertirCosto(producto, linea.cantidad, linea.costoUnitario);
+        const costo = costoTrasAnular(producto.costo, linea);
         await moverStock(
           { productos, movimientos },
           { ...producto, costo },

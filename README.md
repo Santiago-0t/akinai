@@ -41,7 +41,8 @@ factura y, por producto, la cantidad y el costo unitario con IVA incluido. Suma 
 inventario y recalcula el **costo promedio ponderado** del producto: 10 und a $1.000 + 10 und a $1.400 → $1.200
 (si no había stock o el costo era desconocido, el de la compra pasa a ser el costo). Con el costo, la tabla de
 productos muestra el **margen** sobre el precio. Una compra se anula solo si su stock sigue disponible: las
-unidades salen y el costo vuelve a como estaba.
+unidades salen y el costo vuelve al que tenía antes de la compra (cada línea lo guarda), salvo que una compra
+posterior ya lo haya cambiado; en ese caso se conserva el actual.
 
 Los **informes** (`src/informes/`) se calculan en el navegador a partir de ventas y compras, para hoy, esta
 semana (desde el lunes), este mes, el mes anterior o un rango de fechas: total vendido, número de ventas y ticket

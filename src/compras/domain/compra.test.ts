@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Producto } from "../../productos/domain/producto.ts";
-import { costoPromedio, crearLineaCompra, revertirCosto, validateCosto, validateCantidadCompra } from "./compra.ts";
+import { costoPromedio, crearLineaCompra, validateCosto, validateCantidadCompra } from "./compra.ts";
 
 const cuaderno: Producto = {
   id: "p1",
@@ -37,23 +37,11 @@ describe("costoPromedio (weighted average)", () => {
   });
 });
 
-describe("revertirCosto (cancelling a purchase)", () => {
-  it("takes the cancelled units out of the average", () => {
-    expect(revertirCosto({ stock: 20, costo: 1200 }, 10, 1400)).toBe(1000);
-  });
-
-  it("keeps the cost when no stock would remain", () => {
-    expect(revertirCosto({ stock: 10, costo: 1200 }, 10, 1400)).toBe(1200);
-  });
-
-  it("never goes below zero", () => {
-    expect(revertirCosto({ stock: 11, costo: 100 }, 10, 5000)).toBe(0);
-  });
-});
-
 describe("crearLineaCompra", () => {
   it("copies the product and computes the subtotal", () => {
     expect(crearLineaCompra(cuaderno, 12, 1250)).toEqual({
+      costoAnterior: 1000,
+      costoResultante: 1136,
       productoId: "p1",
       codigo: "CUA-A5",
       nombre: "Cuaderno A5",

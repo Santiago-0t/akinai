@@ -116,8 +116,8 @@ export function CompraDetalle({ compra, onAnular, onClose }: CompraDetalleProps)
       {confirmando && !anulada ? (
         <div className={styles.confirmBox} role="alertdialog" aria-labelledby="anular-compra-pregunta">
           <p id="anular-compra-pregunta">
-            ¿Anular la compra <strong>#{compra.numero}</strong>? Sus unidades salen del stock, el costo de cada
-            producto vuelve a como estaba y la compra queda en el historial como anulada.
+            ¿Anular la compra <strong>#{compra.numero}</strong>? Sus unidades salen del stock, cada producto
+            recupera el costo que tenía antes de esta compra (si otra compra posterior no lo cambió) y la compra queda en el historial como anulada.
           </p>
           <div className={primitives.actions}>
             <button type="button" className={buttonClass()} autoFocus onClick={() => setConfirmando(false)}>

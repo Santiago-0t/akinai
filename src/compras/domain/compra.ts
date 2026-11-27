@@ -13,6 +13,9 @@ export type LineaCompra = {
   /** Whole pesos per unit, IVA included like sale prices. */
   costoUnitario: number;
   subtotal: number;
+  /** The product's average cost before this purchase (0 = unknown) and the one it left. */
+  costoAnterior: number;
+  costoResultante: number;
 };
 
 export type Compra = {
@@ -68,13 +71,13 @@ export function costoPromedio({ stock, costo }: Costeado, cantidad: number, cost
   return Math.round((stock * costo + cantidad * costoUnitario) / (stock + cantidad));
 }
 
-/** The average without a cancelled purchase's units; unchanged if no stock would remain. */
-export function revertirCosto({ stock, costo }: Costeado, cantidad: number, costoUnitario: number): number {
-  const restante = stock - cantidad;
-  if (restante <= 0) {
-    return costo;
-  }
-  return Math.max(0, Math.round((stock * costo - cantidad * costoUnitario) / restante));
+/**
+ * The cost a product gets back when a purchase is cancelled: the one it had before the
+ * purchase, unless a later purchase already changed it (then the current one stays).
+ * Undoing an average algebraically breaks once sales happened in between.
+ */
+export function costoTrasAnular(costoActual: number, linea: Pick<LineaCompra, "costoAnterior" | "costoResultante">): number {
+  return costoActual === linea.costoResultante ? linea.costoAnterior : costoActual;
 }
 
 export function crearLineaCompra(producto: Producto, cantidad: number, costoUnitario: number): LineaCompra {
@@ -86,6 +89,8 @@ export function crearLineaCompra(producto: Producto, cantidad: number, costoUnit
     cantidad,
     costoUnitario,
     subtotal: cantidad * costoUnitario,
+    costoAnterior: producto.costo,
+    costoResultante: costoPromedio(producto, cantidad, costoUnitario),
   };
 }
 
