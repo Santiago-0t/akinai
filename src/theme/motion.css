@@ -11,19 +11,19 @@
 
 /* ---------- Page transitions ---------- */
 
+/* Opacity and transform only: a blur over the whole page snapshot is costly and made the
+   nav pill, which animates at the same time, stutter. */
 @keyframes page-out {
   to {
     opacity: 0;
-    transform: translateY(-10px);
-    filter: blur(6px);
+    transform: translateY(-8px);
   }
 }
 
 @keyframes page-in {
   from {
     opacity: 0;
-    transform: translateY(18px);
-    filter: blur(8px);
+    transform: translateY(14px);
   }
 }
 
@@ -35,10 +35,23 @@
   animation: page-in 460ms var(--ease-out) 60ms both;
 }
 
-/* The active nav pill glides between links. */
-::view-transition-group(.nav-pill) {
+/*
+ * The active nav pill glides between links, always under the link labels. Without a
+ * z-index, transition layers paint in document order, so the pill (inside the newly
+ * active link) covered the labels of every link before it (Inicio, Clientes…).
+ */
+::view-transition-group(nav-pill) {
+  z-index: 1;
+  /* Eases in and out, so the glide is visible instead of a jump at the start. */
   animation-duration: 420ms;
-  animation-timing-function: var(--ease-spring);
+  animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+::view-transition-group(nav-label-inicio),
+::view-transition-group(nav-label-clientes),
+::view-transition-group(nav-label-productos),
+::view-transition-group(nav-label-ventas) {
+  z-index: 2;
 }
 
 /* ---------- Cursor spotlight ---------- */
