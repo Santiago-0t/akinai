@@ -26,7 +26,9 @@ Las ventas se registran en su propia página, **`/ventas/nueva`**, pensada como 
 tarjetas a la izquierda (tocar una agrega una unidad; buscar y pulsar Enter agrega la primera coincidencia) y el
 ticket a la derecha. En escritorio la página ocupa justo la ventana: solo se desplazan el catálogo y las líneas
 del ticket, mientras el cliente, los totales y el botón de registrar quedan siempre a la vista. En el teléfono el
-ticket es un panel inferior que se abre desde una barra con las unidades y el total.
+ticket es un panel inferior que se abre desde una barra con las unidades y el total. Si hay productos en el
+ticket, salir de la página pide confirmación (`useBlocker`, por eso la app usa `createBrowserRouter`) y recargar o
+cerrar la pestaña muestra el aviso del navegador.
 
 Las ventas no se borran: se **anulan**, quedan en el historial y devuelven su stock. Cada venta guarda
 una copia del nombre y el precio de sus productos, así que editar el catálogo no altera el historial.

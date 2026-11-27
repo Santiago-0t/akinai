@@ -386,6 +386,11 @@
   display: none;
 }
 
+.confirmar {
+  display: grid;
+  gap: 1rem;
+}
+
 /* ---------- Phones: catalog in the page, ticket as a bottom sheet ---------- */
 
 @media (max-width: 720px) {
