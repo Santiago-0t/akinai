@@ -1,0 +1,20 @@
+.toolbar {
+  justify-content: space-between;
+}
+
+.search {
+  max-width: 28rem;
+}
+
+.confirm {
+  display: grid;
+  gap: 1rem;
+}
+
+.field {
+  composes: field from "../../components/form.module.css";
+}
+
+.wide {
+  composes: wide from "../../components/form.module.css";
+}

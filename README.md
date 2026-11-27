@@ -14,6 +14,7 @@ Base de un ERP pequeño para gestionar clientes, productos y ventas, hecho con R
 | `/login` | Inicio de sesión | Estructura |
 | `/clientes` | Clientes | Listo: listado, búsqueda, alta, edición y borrado |
 | `/productos` | Productos | Listo: catálogo, búsqueda, filtro de stock bajo, alta, edición, borrado e historial de inventario |
+| `/compras` | Compras | Proveedores (alta, edición, borrado y búsqueda); las compras llegan en la siguiente entrega |
 | `/ventas` | Ventas | Listo: registro con descuentos e IVA, descuento de stock, historial, búsqueda y anulación |
 
 Clientes, productos, ventas y movimientos de inventario se guardan por ahora en el `localStorage` del navegador, detrás de los
@@ -29,6 +30,10 @@ del ticket, mientras el cliente, los totales y el botón de registrar quedan sie
 ticket es un panel inferior que se abre desde una barra con las unidades y el total. Si hay productos en el
 ticket, salir de la página pide confirmación (`useBlocker`, por eso la app usa `createBrowserRouter`) y recargar o
 cerrar la pestaña muestra el aviso del navegador.
+
+Los **proveedores** viven en la pestaña *Proveedores* de Compras (`src/proveedores/`, clave
+`akinai.proveedores`). Comparten con los clientes las reglas de nombre, documento, email, teléfono y ciudad
+(`validateProveedor` reutiliza `validateCliente`) y el formulario (`TerceroForm`), y añaden la persona de contacto.
 
 Las ventas no se borran: se **anulan**, quedan en el historial y devuelven su stock. Cada venta guarda
 una copia del nombre y el precio de sus productos, así que editar el catálogo no altera el historial.

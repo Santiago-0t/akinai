@@ -1,0 +1,40 @@
+/* Underlined tabs: Compras | Proveedores. */
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: var(--border);
+}
+
+.tab {
+  position: relative;
+  padding: 0.6rem 1rem;
+  border: 0;
+  background: none;
+  color: var(--fg-muted);
+  font: inherit;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+.tab:hover {
+  color: var(--fg);
+}
+
+.tab::after {
+  content: "";
+  position: absolute;
+  inset: auto 0.5rem -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transition: transform 260ms var(--ease-out);
+}
+
+.tab[aria-selected="true"] {
+  color: var(--fg);
+}
+
+.tab[aria-selected="true"]::after {
+  transform: scaleX(1);
+}

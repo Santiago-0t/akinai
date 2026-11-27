@@ -30,4 +30,11 @@ export const MODULES: readonly ErpModule[] = [
     description: "Registro de ventas con cálculo automático de totales.",
     accent: "magenta",
   },
+  {
+    path: "/compras",
+    label: "Compras",
+    kanji: "仕",
+    description: "Compras a proveedores que suman stock y calculan el costo de cada producto.",
+    accent: "cyan",
+  },
 ];

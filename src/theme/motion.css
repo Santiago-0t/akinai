@@ -47,10 +47,8 @@
   animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
 }
 
-::view-transition-group(nav-label-inicio),
-::view-transition-group(nav-label-clientes),
-::view-transition-group(nav-label-productos),
-::view-transition-group(nav-label-ventas) {
+/* Every nav label (class set on its <ViewTransition> in AppShell), whatever modules exist. */
+::view-transition-group(.nav-label) {
   z-index: 2;
 }
 

@@ -8,6 +8,7 @@ import primitives from "../../components/primitives.module.css";
 import type { InventarioService } from "../../inventario/application/inventarioService.ts";
 import { inventarioService } from "../../inventario/composition.ts";
 import { InventarioPanel } from "../../inventario/ui/InventarioPanel.tsx";
+import { sentence } from "../../shared/text.ts";
 import { useCrud } from "../../shared/useCrud.ts";
 import {
   categoriasDe,
@@ -65,8 +66,8 @@ export function ProductosPage({ service = productoService, inventario = inventar
     if (result.ok) {
       setNotice(
         editing?.mode === "edit"
-          ? `Se actualizó ${result.producto.nombre}.`
-          : `Se registró ${result.producto.nombre}.`,
+          ? sentence(`Se actualizó ${result.producto.nombre}`)
+          : sentence(`Se registró ${result.producto.nombre}`),
       );
       setEditing(null);
     }
@@ -78,7 +79,7 @@ export function ProductosPage({ service = productoService, inventario = inventar
       return;
     }
     await remove(deleting.id);
-    setNotice(`Se eliminó ${deleting.nombre}.`);
+    setNotice(sentence(`Se eliminó ${deleting.nombre}`));
     setDeleting(null);
   };
 

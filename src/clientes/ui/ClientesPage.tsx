@@ -8,9 +8,10 @@ import primitives from "../../components/primitives.module.css";
 import { searchClientes, type ClienteService } from "../application/clienteService.ts";
 import { clienteService } from "../composition.ts";
 import { emptyClienteInput, type Cliente, type ClienteInput } from "../domain/cliente.ts";
-import { ClienteForm } from "./ClienteForm.tsx";
+import { TerceroForm } from "./TerceroForm.tsx";
 import { ClienteTable } from "./ClienteTable.tsx";
 import styles from "./ClientesPage.module.css";
+import { sentence } from "../../shared/text.ts";
 import { useCrud } from "../../shared/useCrud.ts";
 
 type Editing = { mode: "create" } | { mode: "edit"; cliente: Cliente } | null;
@@ -42,8 +43,8 @@ export function ClientesPage({ service = clienteService }: { service?: ClienteSe
     if (result.ok) {
       setNotice(
         editing?.mode === "edit"
-          ? `Se actualizó a ${result.cliente.nombre}.`
-          : `Se registró a ${result.cliente.nombre}.`,
+          ? sentence(`Se actualizó a ${result.cliente.nombre}`)
+          : sentence(`Se registró a ${result.cliente.nombre}`),
       );
       setEditing(null);
     }
@@ -55,7 +56,7 @@ export function ClientesPage({ service = clienteService }: { service?: ClienteSe
       return;
     }
     await remove(deleting.id);
-    setNotice(`Se eliminó a ${deleting.nombre}.`);
+    setNotice(sentence(`Se eliminó a ${deleting.nombre}`));
     setDeleting(null);
   };
 
@@ -140,7 +141,8 @@ export function ClientesPage({ service = clienteService }: { service?: ClienteSe
         onClose={() => setEditing(null)}
       >
         {editing && (
-          <ClienteForm
+          <TerceroForm
+            idPrefix="cliente"
             initial={editing.mode === "edit" ? toInput(editing.cliente) : emptyClienteInput()}
             submitLabel={editing.mode === "edit" ? "Guardar cambios" : "Registrar cliente"}
             onSubmit={handleSubmit}

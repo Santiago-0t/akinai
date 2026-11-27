@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { Autocomplete, type Suggestions } from "../../components/Autocomplete.tsx";
 import { Select } from "../../components/Select.tsx";
 import { buttonClass } from "../../components/button.ts";
@@ -6,13 +6,10 @@ import { restrictInput } from "../../components/restrictInput.ts";
 import { CHARSETS, sanitize } from "../../shared/charset.ts";
 import { cx } from "../../components/cx.ts";
 import primitives from "../../components/primitives.module.css";
-import type { SaveResult } from "../application/clienteService.ts";
 import {
   DOCUMENTO_RULES,
   NOTAS_MAX,
   TIPOS_DOCUMENTO,
-  type ClienteErrors,
-  type ClienteField,
   type ClienteInput,
   type TipoDocumento,
 } from "../domain/cliente.ts";
@@ -25,21 +22,57 @@ const loadCiudades = (): Promise<Suggestions> =>
     initial: data.CAPITALES,
   }));
 
-type ClienteFormProps = {
-  initial: ClienteInput;
-  submitLabel: string;
-  onSubmit: (input: ClienteInput) => Promise<SaveResult>;
-  onCancel: () => void;
+type Errors<T> = Partial<Record<keyof T | "general", string>>;
+
+/** Helpers a caller uses to render its own extra fields with the same look and wiring. */
+export type ExtraFields<T> = {
+  values: T;
+  set: (field: keyof T & string, value: string) => void;
+  field: (name: keyof T & string) => {
+    id: string;
+    name: string;
+    className: string;
+    value: string;
+    "aria-invalid"?: boolean;
+    "aria-describedby"?: string;
+  };
+  error: (name: keyof T & string) => ReactNode;
 };
 
-export function ClienteForm({ initial, submitLabel, onSubmit, onCancel }: ClienteFormProps) {
-  const [values, setValues] = useState<ClienteInput>(initial);
-  const [errors, setErrors] = useState<ClienteErrors>({});
+type TerceroFormProps<T extends ClienteInput> = {
+  initial: T;
+  /** Prefix of the field ids: "cliente" gives cliente-nombre, cliente-email… */
+  idPrefix: string;
+  submitLabel: string;
+  onSubmit: (input: T) => Promise<{ ok: true } | { ok: false; errors: Errors<T> }>;
+  onCancel: () => void;
+  /** Fields of this kind of third party only (a supplier's contact person), after the document. */
+  extra?: (helpers: ExtraFields<T>) => ReactNode;
+};
+
+/**
+ * Form for a third party (tercero): a client, or a supplier with its extra fields.
+ * Name, document, email, phone, city and notes follow the client domain's rules.
+ */
+export function TerceroForm<T extends ClienteInput>({
+  initial,
+  idPrefix,
+  submitLabel,
+  onSubmit,
+  onCancel,
+  extra,
+}: TerceroFormProps<T>) {
+  const [values, setValues] = useState<T>(initial);
+  const [errors, setErrors] = useState<Errors<T>>({});
   const [saving, setSaving] = useState(false);
 
-  const set = (field: ClienteField, value: string) => {
+  const set = (field: keyof T & string, value: string) => {
     setValues((current) => ({ ...current, [field]: value }));
-    setErrors(({ [field]: _cleared, ...rest }) => rest);
+    setErrors((current) => {
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
   };
 
   // Switching the document type cleans the number already typed with the new rules.
@@ -64,18 +97,18 @@ export function ClienteForm({ initial, submitLabel, onSubmit, onCancel }: Client
     }
   };
 
-  const field = (name: ClienteField) => ({
-    id: `cliente-${name}`,
+  const field = (name: keyof T & string) => ({
+    id: `${idPrefix}-${name}`,
     name,
     className: primitives.input,
-    value: values[name],
+    value: String(values[name] ?? ""),
     "aria-invalid": errors[name] ? true : undefined,
-    "aria-describedby": errors[name] ? `cliente-${name}-error` : undefined,
+    "aria-describedby": errors[name] ? `${idPrefix}-${name}-error` : undefined,
   });
 
-  const error = (name: ClienteField) =>
+  const error = (name: keyof T & string) =>
     errors[name] && (
-      <p id={`cliente-${name}-error`} className={styles.error}>
+      <p id={`${idPrefix}-${name}-error`} className={styles.error}>
         {errors[name]}
       </p>
     );
@@ -89,7 +122,7 @@ export function ClienteForm({ initial, submitLabel, onSubmit, onCancel }: Client
       )}
 
       <div className={cx(styles.field, styles.wide)}>
-        <label htmlFor="cliente-nombre">
+        <label htmlFor={`${idPrefix}-nombre`}>
           Nombre o razón social <span className={styles.required}>*</span>
         </label>
         <input
@@ -102,9 +135,9 @@ export function ClienteForm({ initial, submitLabel, onSubmit, onCancel }: Client
       </div>
 
       <div className={styles.field}>
-        <label htmlFor="cliente-tipoDocumento">Tipo de documento</label>
+        <label htmlFor={`${idPrefix}-tipoDocumento`}>Tipo de documento</label>
         <Select<TipoDocumento>
-          id="cliente-tipoDocumento"
+          id={`${idPrefix}-tipoDocumento`}
           name="tipoDocumento"
           value={values.tipoDocumento}
           options={TIPOS_DOCUMENTO.map((tipo) => ({ value: tipo.id, label: tipo.label }))}
@@ -113,7 +146,7 @@ export function ClienteForm({ initial, submitLabel, onSubmit, onCancel }: Client
       </div>
 
       <div className={styles.field}>
-        <label htmlFor="cliente-numeroDocumento">
+        <label htmlFor={`${idPrefix}-numeroDocumento`}>
           Número de documento <span className={styles.required}>*</span>
         </label>
         <input
@@ -126,8 +159,10 @@ export function ClienteForm({ initial, submitLabel, onSubmit, onCancel }: Client
         {error("numeroDocumento")}
       </div>
 
+      {extra?.({ values, set, field, error })}
+
       <div className={styles.field}>
-        <label htmlFor="cliente-email">Email</label>
+        <label htmlFor={`${idPrefix}-email`}>Email</label>
         <input
           {...field("email")}
           type="email"
@@ -138,7 +173,7 @@ export function ClienteForm({ initial, submitLabel, onSubmit, onCancel }: Client
       </div>
 
       <div className={styles.field}>
-        <label htmlFor="cliente-telefono">Teléfono</label>
+        <label htmlFor={`${idPrefix}-telefono`}>Teléfono</label>
         <input
           {...field("telefono")}
           type="tel"
@@ -149,9 +184,9 @@ export function ClienteForm({ initial, submitLabel, onSubmit, onCancel }: Client
       </div>
 
       <div className={cx(styles.field, styles.wide)}>
-        <label htmlFor="cliente-ciudad">Ciudad</label>
+        <label htmlFor={`${idPrefix}-ciudad`}>Ciudad</label>
         <Autocomplete
-          id="cliente-ciudad"
+          id={`${idPrefix}-ciudad`}
           name="ciudad"
           value={values.ciudad}
           onChange={(value) => set("ciudad", value)}
@@ -159,13 +194,13 @@ export function ClienteForm({ initial, submitLabel, onSubmit, onCancel }: Client
           charset={CHARSETS.ciudad}
           placeholder="Escriba para buscar, por ejemplo Medellín"
           aria-invalid={errors.ciudad ? true : undefined}
-          aria-describedby={errors.ciudad ? "cliente-ciudad-error" : undefined}
+          aria-describedby={errors.ciudad ? `${idPrefix}-ciudad-error` : undefined}
         />
         {error("ciudad")}
       </div>
 
       <div className={cx(styles.field, styles.wide)}>
-        <label htmlFor="cliente-notas">Notas</label>
+        <label htmlFor={`${idPrefix}-notas`}>Notas</label>
         <textarea
           {...field("notas")}
           rows={3}

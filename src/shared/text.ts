@@ -13,3 +13,8 @@ export function matchesQuery(fields: readonly string[], query: string): boolean 
   const needle = foldText(query.trim());
   return !needle || fields.some((field) => foldText(field).includes(needle));
 }
+
+/** Ends a message with one period: "… S.A.S." stays as is instead of becoming "… S.A.S..". */
+export function sentence(text: string): string {
+  return text.endsWith(".") ? text : `${text}.`;
+}

@@ -4,6 +4,7 @@ import { AppShell } from "./components/AppShell.tsx";
 import Home from "./pages/Home.tsx";
 import Login from "./pages/Login.tsx";
 import { ClientesPage } from "./clientes/ui/ClientesPage.tsx";
+import { ComprasPage } from "./compras/ui/ComprasPage.tsx";
 import { ProductosPage } from "./productos/ui/ProductosPage.tsx";
 import { NuevaVentaPage } from "./ventas/ui/NuevaVentaPage.tsx";
 import { VentasPage } from "./ventas/ui/VentasPage.tsx";
@@ -22,6 +23,7 @@ const router = createBrowserRouter([
       { path: "/productos", element: <ProductosPage /> },
       { path: "/ventas", element: <VentasPage /> },
       { path: "/ventas/nueva", element: <NuevaVentaPage /> },
+      { path: "/compras", element: <ComprasPage /> },
     ],
   },
 ]);

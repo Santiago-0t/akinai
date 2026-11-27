@@ -23,7 +23,7 @@ function NavItem({ to, end, children }: { to: string; end?: boolean; children: R
               <span className={styles.pill} aria-hidden="true" />
             </ViewTransition>
           )}
-          <ViewTransition name={`nav-label-${to === "/" ? "inicio" : to.slice(1)}`}>
+          <ViewTransition name={`nav-label-${to === "/" ? "inicio" : to.slice(1)}`} default="nav-label">
             <span className={styles.label}>{children}</span>
           </ViewTransition>
         </>
