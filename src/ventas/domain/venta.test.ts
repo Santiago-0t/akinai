@@ -4,6 +4,7 @@ import {
   calcularTotal,
   calcularTotales,
   crearLinea,
+  numeroComprobante,
   validateCantidad,
   validateDescuento,
 } from "./venta.ts";
@@ -118,5 +119,12 @@ describe("validateCantidad", () => {
 
   it("explains when the product is out of stock", () => {
     expect(validateCantidad(1, 0)).toBe("El producto está agotado.");
+  });
+});
+
+describe("numeroComprobante", () => {
+  it("pads the sale number to six digits", () => {
+    expect(numeroComprobante(2)).toBe("000002");
+    expect(numeroComprobante(1234567)).toBe("1234567");
   });
 });

@@ -1,0 +1,163 @@
+/* Printed on paper: fixed dark-on-white colours, whatever theme the screen uses. */
+.comprobante {
+  max-width: 180mm;
+  margin: 0 auto;
+  color: #1a1a1a;
+  background: #fff;
+  font-family: var(--font-sans);
+  font-size: 10.5pt;
+  line-height: 1.45;
+}
+
+.muted {
+  color: #666;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: 4mm;
+  border-bottom: 1.5pt solid #1a1a1a;
+}
+
+.marca {
+  font-family: var(--font-display);
+  font-size: 18pt;
+  font-weight: 600;
+}
+
+.marca span {
+  margin-right: 2mm;
+}
+
+.numero {
+  text-align: right;
+}
+
+.numero p:last-child {
+  font-family: var(--font-mono);
+  font-size: 14pt;
+  font-weight: 700;
+}
+
+.anulada {
+  margin-top: 4mm;
+  padding: 2mm 3mm;
+  border: 1.5pt solid #b00020;
+  color: #b00020;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.datos {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1mm 8mm;
+  margin: 5mm 0;
+}
+
+.datos > div {
+  display: contents;
+}
+
+.datos dt {
+  color: #666;
+}
+
+.lineas,
+.iva {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.lineas th,
+.iva th {
+  padding: 1.5mm 2mm;
+  border-bottom: 1pt solid #1a1a1a;
+  font-size: 8.5pt;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.lineas td,
+.iva td {
+  padding: 1.5mm 2mm;
+  border-bottom: 0.5pt solid #ccc;
+  vertical-align: top;
+}
+
+.lineas tr {
+  break-inside: avoid;
+}
+
+.num {
+  text-align: right !important;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.codigo {
+  display: block;
+  color: #666;
+  font-size: 8.5pt;
+}
+
+.totales {
+  display: grid;
+  justify-content: end;
+  gap: 1mm;
+  margin: 4mm 0 6mm;
+}
+
+.totales > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12mm;
+}
+
+.totales dd {
+  font-family: var(--font-mono);
+}
+
+.total {
+  padding-top: 1.5mm;
+  border-top: 1pt solid #1a1a1a;
+  font-size: 13pt;
+  font-weight: 700;
+}
+
+.iva {
+  width: auto;
+  min-width: 90mm;
+  margin-left: auto;
+  font-size: 9pt;
+}
+
+.iva caption {
+  margin-bottom: 1mm;
+  color: #666;
+  font-size: 8.5pt;
+  text-align: right;
+}
+
+.notas {
+  margin-top: 5mm;
+  padding-left: 3mm;
+  border-left: 2pt solid #ccc;
+  white-space: pre-line;
+}
+
+.footer {
+  margin-top: 8mm;
+  padding-top: 3mm;
+  border-top: 0.5pt solid #ccc;
+  color: #666;
+  font-size: 8.5pt;
+  text-align: center;
+}

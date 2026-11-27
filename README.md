@@ -37,6 +37,11 @@ manuales del botón *Inventario* de cada producto, **Registrar entrada** (suma u
 (fija lo contado), ambas con motivo obligatorio. El stock ya no se edita en el formulario del producto: solo se
 indica al crearlo. Todos los cambios pasan por `moverStock`, que actualiza el producto y registra el movimiento.
 
+Desde el detalle de una venta, **Imprimir comprobante** abre el diálogo de impresión del navegador (imprimir o
+guardar como PDF) con un comprobante numerado: cliente y documento, líneas, descuentos, total y la discriminación
+del IVA incluido. Se arma con `@media print` sin librerías (`src/ventas/ui/Comprobante.tsx` y las reglas de
+impresión de `src/index.css`). No es una factura electrónica DIAN.
+
 Los formularios solo aceptan los caracteres válidos de cada campo (precios con dígitos y punto de miles,
 documentos según su tipo, nombres con letras, números y `. , - & ' ( )`…). La regla vive en un solo lugar,
 `src/shared/charset.ts`: los formularios la usan para bloquear lo que se escribe o pega, y el dominio para

@@ -147,3 +147,8 @@ export function validateCantidad(cantidad: number, stock: number): string | unde
   }
   return undefined;
 }
+
+/** Receipt number: the sale number padded to six digits (2 → "000002"). */
+export function numeroComprobante(numero: number): string {
+  return String(numero).padStart(6, "0");
+}

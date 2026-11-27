@@ -175,7 +175,12 @@ export function VentasPage({ service = ventaService }: { service?: VentaService 
         onClose={() => setViendoId(null)}
       >
         {viendo && (
-          <VentaDetalle venta={viendo} onAnular={handleAnular} onClose={() => setViendoId(null)} />
+          <VentaDetalle
+            venta={viendo}
+            cliente={clientes.find((c) => c.id === viendo.clienteId)}
+            onAnular={handleAnular}
+            onClose={() => setViendoId(null)}
+          />
         )}
       </Dialog>
     </div>

@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
+import type { Cliente } from "../../clientes/domain/cliente.ts";
 import { buttonClass } from "../../components/button.ts";
 import { cx } from "../../components/cx.ts";
 import form from "../../components/form.module.css";
@@ -7,16 +9,19 @@ import table from "../../components/table.module.css";
 import { formatDateTime, formatNumber, formatPesos } from "../../shared/format.ts";
 import type { AnularResult } from "../application/ventaService.ts";
 import type { Venta } from "../domain/venta.ts";
+import { Comprobante } from "./Comprobante.tsx";
 import { Totales } from "./Totales.tsx";
 import styles from "./VentasPage.module.css";
 
 type VentaDetalleProps = {
   venta: Venta;
+  /** The sale's client, if it still exists, for the receipt. */
+  cliente?: Cliente;
   onAnular: (id: string) => Promise<AnularResult>;
   onClose: () => void;
 };
 
-export function VentaDetalle({ venta, onAnular, onClose }: VentaDetalleProps) {
+export function VentaDetalle({ venta, cliente, onAnular, onClose }: VentaDetalleProps) {
   const [confirmando, setConfirmando] = useState(false);
   const [anulando, setAnulando] = useState(false);
   const [error, setError] = useState("");
@@ -147,6 +152,9 @@ export function VentaDetalle({ venta, onAnular, onClose }: VentaDetalleProps) {
         </div>
       ) : (
         <div className={primitives.actions}>
+          <button type="button" className={buttonClass()} onClick={() => window.print()}>
+            Imprimir comprobante
+          </button>
           {!anulada && (
             <button
               type="button"
@@ -160,6 +168,13 @@ export function VentaDetalle({ venta, onAnular, onClose }: VentaDetalleProps) {
             Cerrar
           </button>
         </div>
+      )}
+      {/* Hidden on screen; the only thing that prints (see index.css). */}
+      {createPortal(
+        <div className="print-root">
+          <Comprobante venta={venta} cliente={cliente} />
+        </div>,
+        document.body,
       )}
     </div>
   );

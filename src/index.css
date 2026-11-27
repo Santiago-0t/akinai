@@ -106,3 +106,31 @@ h2 {
   animation: rise 640ms var(--ease-out) backwards;
   animation-delay: calc(var(--i, 0) * 90ms);
 }
+
+/* ---------- Printing ----------
+   Only the sale receipt prints (src/ventas/ui/Comprobante.tsx, rendered into a
+   .print-root next to #root). On screen the receipt stays hidden. */
+.print-root {
+  display: none;
+}
+
+@page {
+  margin: 14mm;
+}
+
+@media print {
+  html,
+  body {
+    /* An open dialog locks scrolling, which would cut the printout to one page. */
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  body > :not(.print-root) {
+    display: none !important;
+  }
+
+  .print-root {
+    display: block;
+  }
+}
