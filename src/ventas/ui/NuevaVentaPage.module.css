@@ -1,0 +1,466 @@
+/* ---------- Page: fills the window below its own top, so the page itself never scrolls ---------- */
+
+/* Less bottom padding under this page: the ticket reaches down to the window edge. */
+:global(main):has(.pagina) {
+  padding-top: 1.25rem;
+  padding-bottom: 1.25rem;
+}
+
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  /* --caja-top is measured in NuevaVentaPage.tsx. */
+  height: calc(100dvh - var(--caja-top, 10rem) - 1.25rem);
+  min-height: 30rem;
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+}
+
+.tituloFila {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.volver {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--fg-muted);
+}
+
+.volver:hover {
+  color: var(--accent);
+}
+
+.titulo {
+  font-size: clamp(1.4rem, 3vw, 1.75rem);
+  font-weight: var(--title-weight);
+  letter-spacing: var(--display-tracking);
+}
+
+.ayuda {
+  color: var(--fg-muted);
+  font-size: 0.85rem;
+}
+
+/* Short windows: every pixel goes to the ticket. */
+@media (max-height: 700px) {
+  .ayuda {
+    display: none;
+  }
+}
+
+.caja {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(21rem, 25rem);
+  gap: 1.25rem;
+}
+
+.muted {
+  color: var(--fg-muted);
+  font-size: 0.8rem;
+}
+
+/* ---------- Catalog ---------- */
+
+.catalogo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-height: 0;
+}
+
+.productos {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  align-content: start;
+  gap: 0.65rem;
+  padding: 0.15rem 0.35rem 0.5rem 0.15rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.producto {
+  position: relative;
+  display: grid;
+  gap: 0.2rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.8rem 0.9rem;
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    transform 220ms var(--ease-spring),
+    box-shadow 160ms ease;
+}
+
+.producto:hover:not(:disabled) {
+  border-color: var(--accent);
+  box-shadow: 0 6px 18px var(--overlay-shadow);
+}
+
+.producto:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.producto:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.productoNombre {
+  display: -webkit-box;
+  overflow: hidden;
+  padding-right: 2rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.3;
+}
+
+.productoPrecio {
+  margin-top: auto;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.productoStock {
+  font-size: 0.78rem;
+  color: var(--fg-muted);
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.4);
+  }
+}
+
+/* Units of this product already in the ticket. */
+.enTicket {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  min-width: 1.6rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+  animation: pop 260ms var(--ease-spring);
+}
+
+.vacio {
+  padding: 1.5rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--fg-muted);
+  text-align: center;
+}
+
+/* ---------- Ticket ---------- */
+
+.ticket {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 10px 30px var(--overlay-shadow);
+}
+
+/* Summary bar that opens the sheet; only on phones. */
+.barra {
+  display: none;
+}
+
+.ticketCuerpo {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Label beside the select: one row instead of two. */
+.cliente {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: var(--border);
+}
+
+.cliente > p {
+  grid-column: 1 / -1;
+}
+
+.sinLineas {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  color: var(--fg-muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* The only part of the ticket that scrolls. Positioned, so the visually hidden labels
+   inside (position: absolute) are clipped with it instead of lengthening the page. */
+.lineas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+@keyframes lineIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+    filter: blur(3px);
+  }
+}
+
+.linea {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.75rem 1rem;
+  border-bottom: var(--border);
+  animation: lineIn 380ms var(--ease-spring);
+}
+
+.lineaArriba {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.lineaNombre {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.lineaImporte {
+  display: grid;
+  justify-items: end;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ahorro {
+  color: var(--green);
+  font-size: 0.78rem;
+}
+
+.quitar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+
+.quitar:hover {
+  background: color-mix(in srgb, var(--red) 12%, transparent);
+  color: var(--red);
+}
+
+.quitar svg,
+.barra svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lineaControles {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.cantidad {
+  width: 7.5rem;
+}
+
+.descLabel {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: var(--fg-muted);
+}
+
+.descuento {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 4.5rem;
+}
+
+.descuento input {
+  padding-right: 1.6rem;
+  font-family: var(--font-mono);
+  text-align: right;
+}
+
+.descuento span {
+  position: absolute;
+  right: 0.65rem;
+  color: var(--fg-muted);
+  pointer-events: none;
+}
+
+.pie {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.7rem 1rem 0.9rem;
+  border-top: var(--border);
+}
+
+/* Totales brings its own top margin for the old layout; here the gap spaces it. */
+.pie > dl {
+  margin-top: 0;
+}
+
+.agregarNota {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.agregarNota:hover {
+  color: var(--accent);
+}
+
+.acciones {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.6rem;
+}
+
+.fondo {
+  display: none;
+}
+
+/* ---------- Phones: catalog in the page, ticket as a bottom sheet ---------- */
+
+@media (max-width: 720px) {
+  .pagina {
+    height: auto;
+    min-height: 0;
+    /* Room for the collapsed ticket bar. */
+    padding-bottom: 4.5rem;
+  }
+
+  .caja {
+    display: block;
+  }
+
+  .productos {
+    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+    overflow: visible;
+  }
+
+  .ticket {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    height: min(85dvh, 44rem);
+    border-radius: var(--radius) var(--radius) 0 0;
+    transform: translateY(calc(100% - 3.75rem));
+    transition: transform 320ms var(--ease-out);
+  }
+
+  .ticket[data-open] {
+    transform: none;
+  }
+
+  .barra {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    height: 3.75rem;
+    padding: 0 1rem;
+    border: 0;
+    border-bottom: var(--border);
+    background: transparent;
+    color: var(--fg);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .barra span {
+    margin-right: auto;
+    color: var(--fg-muted);
+  }
+
+  .barra strong {
+    font-family: var(--font-mono);
+  }
+
+  .barra svg {
+    transition: transform 320ms var(--ease-out);
+  }
+
+  .ticket[data-open] .barra svg {
+    transform: rotate(180deg);
+  }
+
+  .fondo {
+    position: fixed;
+    inset: 0;
+    z-index: 19;
+    display: block;
+    background: var(--backdrop);
+  }
+
+  /* The page behind the open ticket does not scroll. */
+  :global(html):has(.ticket[data-open]) {
+    overflow: hidden;
+  }
+}

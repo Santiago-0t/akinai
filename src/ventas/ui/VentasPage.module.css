@@ -18,61 +18,8 @@
   font-size: 0.92rem;
 }
 
-/* ---------- Sale form ---------- */
+/* ---------- Totals (Totales.tsx) ---------- */
 
-.picker {
-  display: flex;
-  gap: 0.6rem;
-}
-
-/* The product Select takes the room the Agregar button leaves. */
-.picker > :first-child {
-  flex: 1;
-  min-width: 0;
-}
-
-.cantidad {
-  width: 9.5rem;
-  max-width: 100%;
-}
-
-.noLines {
-  padding: 1.25rem;
-  border: 1px dashed var(--line);
-  border-radius: var(--radius-sm);
-  text-align: center;
-  color: var(--fg-muted);
-}
-
-.descuento {
-  width: 5.5rem;
-  max-width: 100%;
-}
-
-.descuentoWrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.descuentoWrap input {
-  padding-right: 1.8rem;
-  font-family: var(--font-mono);
-  text-align: right;
-}
-
-.descuentoWrap span {
-  position: absolute;
-  right: 0.75rem;
-  color: var(--fg-muted);
-  pointer-events: none;
-}
-
-.ahorro {
-  color: var(--green);
-}
-
-/* Subtotal, discount, total and IVA included, right-aligned under the lines. */
 .totales {
   display: grid;
   justify-items: end;
@@ -99,8 +46,35 @@
   color: var(--fg);
 }
 
+/* Tight spaces (the sale ticket): a smaller total. */
+.compacto .totalRow dd {
+  font-size: 1.35rem;
+}
+
 .ivaRow {
   font-size: 0.8rem;
+}
+
+.ivaPlegable {
+  display: grid;
+  justify-items: end;
+  gap: 0.2rem;
+  font-size: 0.8rem;
+}
+
+.ivaPlegable summary {
+  cursor: pointer;
+  list-style-position: inside;
+}
+
+.ivaPlegable summary span {
+  margin-left: 0.6rem;
+  font-family: var(--font-mono);
+}
+
+.ivaPlegable > div {
+  display: flex;
+  gap: 1rem;
 }
 
 .tachado {
@@ -145,29 +119,7 @@
 }
 
 @media (max-width: 720px) {
-  /* Quantity steppers and discount fields need the whole card width: label above. */
-  .lineas td.stacked {
-    grid-template-columns: 1fr;
-  }
-
   .totalCell {
     justify-items: start;
   }
-
-  .picker {
-    flex-direction: column;
-  }
-}
-
-@keyframes lineIn {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-    filter: blur(3px);
-  }
-}
-
-/* A product just added to the sale slides into the list. */
-.lineaNueva {
-  animation: lineIn 380ms var(--ease-spring);
 }

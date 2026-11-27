@@ -9,6 +9,8 @@ type TotalesProps = {
   totalShown?: number;
   /** Strikes the total through (cancelled sale). */
   tachado?: boolean;
+  /** One "IVA incluido" line that unfolds into the per-rate breakdown (tight spaces). */
+  ivaPlegable?: boolean;
 };
 
 const tarifaLabel = (tarifa: number) => (tarifa === 0 ? "Exento de IVA" : `IVA incluido ${tarifa} %`);
@@ -17,10 +19,24 @@ const tarifaLabel = (tarifa: number) => (tarifa === 0 ? "Exento de IVA" : `IVA i
  * Subtotal and discounts (only when there are discounts), the total, and the IVA
  * the total already includes, per rate. Sales saved before IVA show only their total.
  */
-export function Totales({ totales, totalShown = totales.total, tachado = false }: TotalesProps) {
+export function Totales({
+  totales,
+  totalShown = totales.total,
+  tachado = false,
+  ivaPlegable = false,
+}: TotalesProps) {
   const impuestos = totales.impuestos?.filter((desglose) => desglose.base > 0 || desglose.iva > 0) ?? [];
+  const ivaTotal = impuestos.reduce((sum, desglose) => sum + desglose.iva, 0);
+  const desglose = impuestos.map((item) => (
+    <div key={item.tarifa} className={styles.ivaRow}>
+      <dt>{tarifaLabel(item.tarifa)}</dt>
+      <dd>
+        {item.tarifa === 0 ? formatPesos(item.base) : `${formatPesos(item.iva)} · base ${formatPesos(item.base)}`}
+      </dd>
+    </div>
+  ));
   return (
-    <dl className={styles.totales} aria-live="polite">
+    <dl className={cx(styles.totales, ivaPlegable && styles.compacto)} aria-live="polite">
       {totales.descuentoTotal > 0 && (
         <>
           <div>
@@ -37,16 +53,16 @@ export function Totales({ totales, totalShown = totales.total, tachado = false }
         <dt>Total</dt>
         <dd className={cx(tachado && styles.tachado)}>{formatPesos(totalShown)}</dd>
       </div>
-      {impuestos.map((desglose) => (
-        <div key={desglose.tarifa} className={styles.ivaRow}>
-          <dt>{tarifaLabel(desglose.tarifa)}</dt>
-          <dd>
-            {desglose.tarifa === 0
-              ? formatPesos(desglose.base)
-              : `${formatPesos(desglose.iva)} · base ${formatPesos(desglose.base)}`}
-          </dd>
-        </div>
-      ))}
+      {ivaPlegable && impuestos.length > 0 ? (
+        <details className={styles.ivaPlegable}>
+          <summary>
+            IVA incluido <span>{formatPesos(ivaTotal)}</span>
+          </summary>
+          {desglose}
+        </details>
+      ) : (
+        desglose
+      )}
     </dl>
   );
 }

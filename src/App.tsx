@@ -4,6 +4,7 @@ import Home from "./pages/Home.tsx";
 import Login from "./pages/Login.tsx";
 import { ClientesPage } from "./clientes/ui/ClientesPage.tsx";
 import { ProductosPage } from "./productos/ui/ProductosPage.tsx";
+import { NuevaVentaPage } from "./ventas/ui/NuevaVentaPage.tsx";
 import { VentasPage } from "./ventas/ui/VentasPage.tsx";
 
 function App() {
@@ -16,6 +17,7 @@ function App() {
           <Route path="/clientes" element={<ClientesPage />} />
           <Route path="/productos" element={<ProductosPage />} />
           <Route path="/ventas" element={<VentasPage />} />
+          <Route path="/ventas/nueva" element={<NuevaVentaPage />} />
         </Route>
       </Routes>
     </BrowserRouter>

@@ -22,6 +22,12 @@ el adaptador en el `composition.ts` de cada módulo. Cada módulo (`src/clientes
 `src/ventas/`) se organiza en `domain/`, `application/`, `infrastructure/` y `ui/`; lo común vive
 en `src/shared/`.
 
+Las ventas se registran en su propia página, **`/ventas/nueva`**, pensada como caja: el catálogo en
+tarjetas a la izquierda (tocar una agrega una unidad; buscar y pulsar Enter agrega la primera coincidencia) y el
+ticket a la derecha. En escritorio la página ocupa justo la ventana: solo se desplazan el catálogo y las líneas
+del ticket, mientras el cliente, los totales y el botón de registrar quedan siempre a la vista. En el teléfono el
+ticket es un panel inferior que se abre desde una barra con las unidades y el total.
+
 Las ventas no se borran: se **anulan**, quedan en el historial y devuelven su stock. Cada venta guarda
 una copia del nombre y el precio de sus productos, así que editar el catálogo no altera el historial.
 

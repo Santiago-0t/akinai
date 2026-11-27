@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { clienteService } from "../../clientes/composition.ts";
 import { buttonClass } from "../../components/button.ts";
 import { cx } from "../../components/cx.ts";
@@ -11,9 +11,8 @@ import { productoService } from "../../productos/composition.ts";
 import { formatPesos } from "../../shared/format.ts";
 import { resumenVentas, searchVentas, type VentaService } from "../application/ventaService.ts";
 import { ventaService } from "../composition.ts";
-import type { VentaInput } from "../domain/venta.ts";
+import type { VentasLocationState } from "./NuevaVentaPage.tsx";
 import { VentaDetalle } from "./VentaDetalle.tsx";
-import { VentaForm } from "./VentaForm.tsx";
 import { VentaTable } from "./VentaTable.tsx";
 import styles from "./VentasPage.module.css";
 import { useVentas } from "./useVentas.ts";
@@ -25,16 +24,17 @@ function describeVentas({ registradas, anuladas, totalVendido }: ReturnType<type
 }
 
 export function VentasPage({ service = ventaService }: { service?: VentaService }) {
-  const { ventas, productos, clientes, loading, registrar, anular } = useVentas(
+  const { ventas, productos, clientes, loading, anular } = useVentas(
     service,
     productoService,
     clienteService,
   );
   const [query, setQuery] = useState("");
-  const [creando, setCreando] = useState(false);
   const [viendoId, setViendoId] = useState<string | null>(null);
-  const [notice, setNotice] = useState("");
-  const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const navigate = useNavigate();
+  // The sale page comes back here with the notice of the sale it just registered.
+  const [notice, setNotice] = useState((location.state as VentasLocationState)?.notice ?? "");
 
   const visible = useMemo(() => searchVentas(ventas, query), [ventas, query]);
   const resumen = useMemo(() => resumenVentas(ventas), [ventas]);
@@ -42,13 +42,12 @@ export function VentasPage({ service = ventaService }: { service?: VentaService 
   const viendo = ventas.find((v) => v.id === viendoId) ?? null;
   const sinProductos = !loading && productos.length === 0;
 
-  // The homepage links to /ventas?nueva=1 to start a sale directly.
+  // Drop that notice from history, so going back or reloading does not show it again.
   useEffect(() => {
-    if (!loading && searchParams.get("nueva") === "1") {
-      setCreando(productos.length > 0);
-      setSearchParams({}, { replace: true });
+    if ((location.state as VentasLocationState)?.notice) {
+      void navigate(".", { replace: true, state: null });
     }
-  }, [loading, productos.length, searchParams, setSearchParams]);
+  }, [location.state, navigate]);
 
   useEffect(() => {
     if (!notice) {
@@ -57,15 +56,6 @@ export function VentasPage({ service = ventaService }: { service?: VentaService 
     const timer = setTimeout(() => setNotice(""), 4000);
     return () => clearTimeout(timer);
   }, [notice]);
-
-  const handleRegistrar = async (input: VentaInput) => {
-    const result = await registrar(input);
-    if (result.ok) {
-      setNotice(`Se registró la venta #${result.venta.numero} por ${formatPesos(result.venta.total)}.`);
-      setCreando(false);
-    }
-    return result;
-  };
 
   const handleAnular = async (id: string) => {
     const result = await anular(id);
@@ -85,15 +75,20 @@ export function VentasPage({ service = ventaService }: { service?: VentaService 
           <h1 className={page.title}>Ventas</h1>
           <p className={page.lead}>{loading ? "Cargando…" : describeVentas(resumen)}</p>
         </div>
-        <button
-          type="button"
-          className={buttonClass({ variant: "primary" })}
-          onClick={() => setCreando(true)}
-          disabled={sinProductos}
-          title={sinProductos ? "Registre productos antes de vender" : undefined}
-        >
-          Nueva venta
-        </button>
+        {sinProductos ? (
+          <button
+            type="button"
+            className={buttonClass({ variant: "primary" })}
+            disabled
+            title="Registre productos antes de vender"
+          >
+            Nueva venta
+          </button>
+        ) : (
+          <Link to="/ventas/nueva" className={buttonClass({ variant: "primary" })}>
+            Nueva venta
+          </Link>
+        )}
       </header>
 
       <p className={page.notice} role="status" aria-live="polite">
@@ -120,13 +115,9 @@ export function VentasPage({ service = ventaService }: { service?: VentaService 
               <p className={page.emptyText}>
                 Cada venta descuenta stock y queda en el historial.
               </p>
-              <button
-                type="button"
-                className={buttonClass({ variant: "primary" })}
-                onClick={() => setCreando(true)}
-              >
+              <Link to="/ventas/nueva" className={buttonClass({ variant: "primary" })}>
                 Registrar la primera venta
-              </button>
+              </Link>
             </>
           )}
         </div>
@@ -156,17 +147,6 @@ export function VentasPage({ service = ventaService }: { service?: VentaService 
           </>
         )
       )}
-
-      <Dialog open={creando} title="Nueva venta" wide onClose={() => setCreando(false)}>
-        {creando && (
-          <VentaForm
-            productos={productos}
-            clientes={clientes}
-            onSubmit={handleRegistrar}
-            onCancel={() => setCreando(false)}
-          />
-        )}
-      </Dialog>
 
       <Dialog
         open={viendo !== null}
