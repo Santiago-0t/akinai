@@ -79,85 +79,18 @@
 
 /* ---------- Sections ---------- */
 
-/* ---------- How it works: four numbered steps ---------- */
-
-.pasos {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: var(--gap);
-  list-style: none;
-}
-
-.paso {
-  composes: card from "../components/primitives.module.css";
-  --card-top: 3px solid var(--tint);
-  position: relative;
-  display: grid;
-  align-content: start;
-  gap: 0.5rem;
-  padding: var(--pad);
-  transition: transform 260ms var(--ease-out), box-shadow 260ms ease;
-}
-
-.paso:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 34px color-mix(in srgb, var(--tint) 22%, transparent);
-}
-
-/* Tilt towards the cursor (useSpotlight sets --rx and --ry), like the module cards. */
-@media (prefers-reduced-motion: no-preference) {
-  .paso:hover {
-    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-3px);
-  }
-}
-
-.pasoNumero {
-  position: absolute;
-  top: var(--pad);
-  right: var(--pad);
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  color: var(--fg-muted);
-}
-
-.pasoKanji {
-  display: grid;
-  place-items: center;
-  width: 2.6rem;
-  height: 2.6rem;
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--tint) 14%, transparent);
-  color: var(--tint);
-  font-size: 1.35rem;
-}
-
-.pasoTitulo {
-  font-size: 1.05rem;
-  font-weight: 600;
-}
-
-.pasoTexto {
-  font-size: 0.9rem;
-  color: var(--fg-muted);
-}
-
-.pasoEnlace {
-  margin-top: 0.25rem;
-  font-size: 0.9rem;
-  color: var(--tint);
-}
-
-.pasoEnlace:hover span {
-  display: inline-block;
-  transform: translateX(3px);
-}
-
-/* ---------- What's included: equal tiles in one row ---------- */
+/* ---------- What it does for you: six equal tiles, 3 × 2 (2 per row on phones) ---------- */
 
 .mosaico {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.25rem), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: calc(var(--gap) * 0.75);
+}
+
+@media (max-width: 720px) {
+  .mosaico {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .modulo {
@@ -178,6 +111,13 @@
   transform: translateY(-3px);
   background: color-mix(in srgb, var(--tint) 6%, var(--surface));
   box-shadow: 0 14px 34px color-mix(in srgb, var(--tint) 20%, transparent);
+}
+
+/* Tilt towards the cursor (useSpotlight sets --rx and --ry). */
+@media (prefers-reduced-motion: no-preference) {
+  .modulo:hover {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-3px);
+  }
 }
 
 /* A large brush-like kanji, no badge: different from the numbered steps above. */

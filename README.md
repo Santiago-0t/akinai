@@ -85,6 +85,10 @@ lista nativa fuera del control de la página y en algunos sistemas (Linux/Waylan
 pantalla; el propio se abre hacia arriba si no cabe y nunca lo recorta el diálogo. Con un diálogo abierto, la
 página de fondo no se desplaza.
 
+La portada explica el flujo de trabajo en un **carrusel** de cuatro pasos (`src/pages/PasosCarrusel.tsx`: desplazamiento nativo
+con anclaje, flechas, puntos, teclado y sin avance automático). Todas las páginas, salvo las de caja, terminan en un
+**footer** con la marca y el contacto del desarrollador (`src/components/Footer.tsx`).
+
 En pantallas de hasta 720 px la cabecera se reduce a una barra con el logo y un botón ☰ que abre una barra
 lateral con los módulos y el selector de tema (`src/components/MobileNav.tsx`).
 

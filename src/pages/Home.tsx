@@ -6,8 +6,9 @@ import { stagger } from "../components/motion.ts";
 import primitives from "../components/primitives.module.css";
 import { SakuraIntro, shouldPlayIntro } from "../components/SakuraIntro.tsx";
 import { SakuraPetals } from "../components/SakuraPetals.tsx";
-import { MODULES, type Accent } from "../modules.ts";
+import type { Accent } from "../modules.ts";
 import styles from "./Home.module.css";
+import { PasosCarrusel, type Paso } from "./PasosCarrusel.tsx";
 
 /** The working loop, in the order a shop uses it. */
 const PASOS = [
@@ -15,6 +16,7 @@ const PASOS = [
     kanji: "品",
     accent: "green",
     titulo: "Arme su catálogo",
+    puntos: ["Precio con IVA incluido y tarifa del 19\u00a0%, 5\u00a0% o exento", "Stock inicial y stock mínimo para las alertas", "Clientes con su documento, contacto y ciudad"],
     texto: "Registre sus productos con su precio (IVA incluido), la tarifa de IVA y el stock inicial, y a sus clientes.",
     enlace: { to: "/productos", label: "Ir a Productos" },
   },
@@ -22,6 +24,7 @@ const PASOS = [
     kanji: "仕",
     accent: "cyan",
     titulo: "Compre a sus proveedores",
+    puntos: ["Proveedor y número de su factura", "El stock sube solo, con su movimiento en el inventario", "Costo promedio ponderado, y con él el margen"],
     texto: "Cada compra suma unidades al inventario y recalcula el costo promedio de cada producto, del que sale su margen.",
     enlace: { to: "/compras", label: "Ir a Compras" },
   },
@@ -29,6 +32,7 @@ const PASOS = [
     kanji: "売",
     accent: "magenta",
     titulo: "Venda en la caja",
+    puntos: ["Toque los productos, o búsquelos y pulse Enter", "Descuento por línea e IVA desglosado por tarifa", "Comprobante numerado para imprimir o guardar en PDF"],
     texto: "Toque los productos, aplique descuentos y registre la venta: el stock se descuenta solo, el IVA se desglosa y puede imprimir el comprobante.",
     enlace: { to: "/ventas/nueva", label: "Abrir la caja" },
   },
@@ -36,12 +40,59 @@ const PASOS = [
     kanji: "帳",
     accent: "yellow",
     titulo: "Revise su dashboard",
+    puntos: ["Hoy, esta semana, este mes o el rango que elija", "Utilidad y margen sobre el costo de lo vendido", "IVA por tarifa, base gravable y total, para declarar"],
     texto: "Vea las ventas, la utilidad, el margen y el IVA por tarifa del periodo que elija, por día, por producto y por cliente.",
     enlace: { to: "/dashboard", label: "Ir al Dashboard" },
   },
-] as const satisfies readonly { kanji: string; accent: Accent; titulo: string; texto: string; enlace: { to: string; label: string } }[];
+] as const satisfies readonly Paso[];
 
-/** Short facts under the modules, each with a line icon. */
+/** What the system does for the shop, each pointing to where it shows. */
+const FUNCIONES = [
+  {
+    kanji: "税",
+    accent: "yellow",
+    titulo: "IVA desglosado",
+    texto: "Cada venta separa base e IVA por tarifa (19\u00a0%, 5\u00a0% o exento), listo para su declaración.",
+    to: "/dashboard",
+  },
+  {
+    kanji: "益",
+    accent: "green",
+    titulo: "Costo y margen",
+    texto: "Las compras recalculan el costo promedio de cada producto y le muestran cuánto gana.",
+    to: "/productos",
+  },
+  {
+    kanji: "票",
+    accent: "magenta",
+    titulo: "Comprobante imprimible",
+    texto: "Imprima o guarde en PDF el comprobante numerado de cada venta.",
+    to: "/ventas",
+  },
+  {
+    kanji: "庫",
+    accent: "blue",
+    titulo: "Inventario con historial",
+    texto: "Entradas, ajustes, ventas y compras: cada cambio de stock queda con su motivo.",
+    to: "/productos",
+  },
+  {
+    kanji: "戻",
+    accent: "cyan",
+    titulo: "Anular sin borrar",
+    texto: "Las ventas y las compras se anulan, corrigen el stock y quedan en el historial.",
+    to: "/ventas",
+  },
+  {
+    kanji: "警",
+    accent: "red",
+    titulo: "Alertas de stock bajo",
+    texto: "Cada producto avisa al llegar a su mínimo, para reponerlo a tiempo.",
+    to: "/productos",
+  },
+] as const satisfies readonly { kanji: string; accent: Accent; titulo: string; texto: string; to: string }[];
+
+/** Practical facts in the strip at the bottom, each with a line icon. */
 const DETALLES = [
   {
     titulo: "Sus datos, en este navegador",
@@ -49,20 +100,20 @@ const DETALLES = [
     icono: <path d="M4 5h16v11H4zM8 20h8M12 16v4" />,
   },
   {
-    titulo: "Nada se borra a escondidas",
-    texto: "Las ventas y las compras se anulan y quedan en el historial.",
-    icono: <path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4" />,
+    titulo: "En el computador y el teléfono",
+    texto: "Cada pantalla, también la caja, se adapta al tamaño del dispositivo.",
+    icono: <path d="M7 3h10v18H7zM11 18h2" />,
   },
   {
-    titulo: "Stock con historial",
-    texto: "Cada cambio queda registrado con su motivo en el Inventario.",
-    icono: <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />,
+    titulo: "Claro u oscuro",
+    texto: "Sigue el tema de su sistema, o elíjalo con el selector de arriba.",
+    icono: <path d="M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18" />,
   },
 ] as const;
 
-// Entrance order: hero (0-3), steps (4-8), modules (9-14), facts strip (15).
+// Entrance order: hero (0-3), steps carousel (4-5), features (6-12), facts strip (13).
 const PASOS_START = 4;
-const LOWER_START = PASOS_START + PASOS.length + 1;
+const LOWER_START = PASOS_START + 2;
 
 const wordDelay = (index: number) => ({ "--w": index }) as CSSProperties;
 
@@ -115,50 +166,30 @@ function Home() {
         <div className={cx(primitives.sectionHead, "reveal")} style={stagger(PASOS_START)}>
           <h2 id="pasos-title">Cómo funciona</h2>
         </div>
-        <ol className={styles.pasos}>
-          {PASOS.map((paso, index) => (
-            <li
-              key={paso.titulo}
-              className={cx(styles.paso, "reveal")}
-              data-accent={paso.accent}
-              data-spotlight
-              style={stagger(PASOS_START + 1 + index)}
-            >
-              <span className={styles.pasoNumero} aria-hidden="true">
-                {index + 1}
-              </span>
-              <span className={styles.pasoKanji} aria-hidden="true">
-                {paso.kanji}
-              </span>
-              <h3 className={styles.pasoTitulo}>{paso.titulo}</h3>
-              <p className={styles.pasoTexto}>{paso.texto}</p>
-              <Link to={paso.enlace.to} className={styles.pasoEnlace}>
-                {paso.enlace.label} <span aria-hidden="true">→</span>
-              </Link>
-            </li>
-          ))}
-        </ol>
+        <div className="reveal" style={stagger(PASOS_START + 1)}>
+          <PasosCarrusel pasos={PASOS} />
+        </div>
       </section>
 
-      <section aria-labelledby="modules-title">
+      <section aria-labelledby="funciones-title">
         <div className={cx(primitives.sectionHead, "reveal")} style={stagger(LOWER_START)}>
-          <h2 id="modules-title">Qué incluye</h2>
+          <h2 id="funciones-title">Lo que hace por usted</h2>
         </div>
         <div className={styles.mosaico}>
-          {MODULES.map((module, index) => (
+          {FUNCIONES.map((funcion, index) => (
             <Link
-              key={module.path}
-              to={module.path}
+              key={funcion.titulo}
+              to={funcion.to}
               className={cx(styles.modulo, "reveal")}
-              data-accent={module.accent}
+              data-accent={funcion.accent}
               data-spotlight
               style={stagger(LOWER_START + 1 + index)}
             >
               <span className={styles.moduloKanji} aria-hidden="true">
-                {module.kanji}
+                {funcion.kanji}
               </span>
-              <span className={styles.moduloTitulo}>{module.label}</span>
-              <span className={styles.moduloTexto}>{module.description}</span>
+              <span className={styles.moduloTitulo}>{funcion.titulo}</span>
+              <span className={styles.moduloTexto}>{funcion.texto}</span>
               <span className={styles.moduloFlecha} aria-hidden="true">
                 →
               </span>
@@ -169,7 +200,7 @@ function Home() {
 
       <ul
         className={cx(styles.franja, "reveal")}
-        style={stagger(LOWER_START + MODULES.length + 1)}
+        style={stagger(LOWER_START + FUNCIONES.length + 1)}
         aria-label="Bueno saber"
       >
         {DETALLES.map((detalle) => (
