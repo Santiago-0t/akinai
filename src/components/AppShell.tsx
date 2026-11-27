@@ -1,8 +1,9 @@
 import { ViewTransition, type ReactNode } from "react";
-import { NavLink, Outlet } from "react-router";
+import { NavLink, Outlet, useLocation } from "react-router";
 import { useSpotlight } from "../hooks/useSpotlight.ts";
 import { MODULES } from "../modules.ts";
 import styles from "./AppShell.module.css";
+import { Footer } from "./Footer.tsx";
 import { ThemeToggle } from "./ThemeToggle.tsx";
 import { MobileNav } from "./MobileNav.tsx";
 import { cx } from "./cx.ts";
@@ -32,8 +33,12 @@ function NavItem({ to, children }: { to: string; children: ReactNode }) {
   );
 }
 
+/** The sale and purchase pages fill the window exactly; a footer there would add page scroll. */
+const PAGINAS_DE_CAJA = /^\/(ventas|compras)\/nueva\/?$/;
+
 export function AppShell() {
   useSpotlight();
+  const { pathname } = useLocation();
 
   return (
     <div>
@@ -65,6 +70,7 @@ export function AppShell() {
           <Outlet />
         </main>
       </ViewTransition>
+      {!PAGINAS_DE_CAJA.test(pathname) && <Footer />}
     </div>
   );
 }
