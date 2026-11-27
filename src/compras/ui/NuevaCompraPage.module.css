@@ -1,0 +1,32 @@
+/* Purchase-only pieces; the layout comes from components/caja.module.css. */
+
+/* Supplier and invoice number, one row each. */
+.cabeceraCompra {
+  display: grid;
+  border-bottom: var(--border);
+}
+
+.cabeceraCompra > div + div {
+  border-bottom: 0;
+  padding-top: 0;
+}
+
+.costo {
+  width: 9.5rem;
+}
+
+.total {
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 1rem;
+  color: var(--fg-muted);
+}
+
+.total strong {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}

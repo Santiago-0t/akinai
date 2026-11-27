@@ -3,13 +3,22 @@ import { stagger } from "../../components/motion.ts";
 import primitives from "../../components/primitives.module.css";
 import table from "../../components/table.module.css";
 import { formatNumber, formatPesos } from "../../shared/format.ts";
-import { estadoStock, type EstadoStock, type Producto } from "../domain/producto.ts";
+import { estadoStock, margen, type EstadoStock, type Producto } from "../domain/producto.ts";
 import styles from "./ProductosPage.module.css";
 
 const ESTADO_LABEL: Record<Exclude<EstadoStock, "ok">, string> = {
   agotado: "Agotado",
   bajo: "Stock bajo",
 };
+
+/** "Costo $ 8.925 · margen 25 %", or "Sin costo" until a purchase sets it. */
+function describirCosto(producto: Producto): string {
+  const porcentaje = margen(producto);
+  if (porcentaje === null) {
+    return "Sin costo";
+  }
+  return `Costo ${formatPesos(producto.costo)} · margen ${porcentaje.toLocaleString("es-CO")} %`;
+}
 
 type ProductoTableProps = {
   productos: readonly Producto[];
@@ -59,6 +68,7 @@ export function ProductoTable({ productos, onInventario, onEdit, onDelete }: Pro
                     <span className={table.secondary}>
                       {producto.tarifaIva === 0 ? "Exento de IVA" : `IVA ${producto.tarifaIva} % incl.`}
                     </span>
+                    <span className={table.secondary}>{describirCosto(producto)}</span>
                   </div>
                 </td>
                 <td data-label="Stock" className={table.numeric}>

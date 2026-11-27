@@ -5,6 +5,7 @@ import Home from "./pages/Home.tsx";
 import Login from "./pages/Login.tsx";
 import { ClientesPage } from "./clientes/ui/ClientesPage.tsx";
 import { ComprasPage } from "./compras/ui/ComprasPage.tsx";
+import { NuevaCompraPage } from "./compras/ui/NuevaCompraPage.tsx";
 import { ProductosPage } from "./productos/ui/ProductosPage.tsx";
 import { NuevaVentaPage } from "./ventas/ui/NuevaVentaPage.tsx";
 import { VentasPage } from "./ventas/ui/VentasPage.tsx";
@@ -24,6 +25,7 @@ const router = createBrowserRouter([
       { path: "/ventas", element: <VentasPage /> },
       { path: "/ventas/nueva", element: <NuevaVentaPage /> },
       { path: "/compras", element: <ComprasPage /> },
+      { path: "/compras/nueva", element: <NuevaCompraPage /> },
     ],
   },
 ]);

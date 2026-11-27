@@ -4,6 +4,7 @@ import { stagger } from "../../components/motion.ts";
 import page from "../../components/page.module.css";
 import primitives from "../../components/primitives.module.css";
 import { ProveedoresPanel } from "../../proveedores/ui/ProveedoresPanel.tsx";
+import { ComprasPanel } from "./ComprasPanel.tsx";
 import styles from "./ComprasPage.module.css";
 
 const VISTAS = [
@@ -54,13 +55,7 @@ export function ComprasPage() {
         {vista === "proveedores" ? (
           <ProveedoresPanel />
         ) : (
-          <div className={page.empty}>
-            <span className={page.emptyKanji} aria-hidden="true">
-              仕
-            </span>
-            <p className={page.emptyTitle}>Las compras llegan pronto</p>
-            <p className={page.emptyText}>Mientras tanto, registre sus proveedores en la pestaña Proveedores.</p>
-          </div>
+          <ComprasPanel onVerProveedores={() => setParams({ vista: "proveedores" }, { replace: true, flushSync: true })} />
         )}
       </div>
     </div>

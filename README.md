@@ -14,7 +14,7 @@ Base de un ERP pequeño para gestionar clientes, productos y ventas, hecho con R
 | `/login` | Inicio de sesión | Estructura |
 | `/clientes` | Clientes | Listo: listado, búsqueda, alta, edición y borrado |
 | `/productos` | Productos | Listo: catálogo, búsqueda, filtro de stock bajo, alta, edición, borrado e historial de inventario |
-| `/compras` | Compras | Proveedores (alta, edición, borrado y búsqueda); las compras llegan en la siguiente entrega |
+| `/compras` | Compras | Listo: compras a proveedores con costo promedio, historial, búsqueda y anulación; proveedores |
 | `/ventas` | Ventas | Listo: registro con descuentos e IVA, descuento de stock, historial, búsqueda y anulación |
 
 Clientes, productos, ventas y movimientos de inventario se guardan por ahora en el `localStorage` del navegador, detrás de los
@@ -34,6 +34,13 @@ cerrar la pestaña muestra el aviso del navegador.
 Los **proveedores** viven en la pestaña *Proveedores* de Compras (`src/proveedores/`, clave
 `akinai.proveedores`). Comparten con los clientes las reglas de nombre, documento, email, teléfono y ciudad
 (`validateProveedor` reutiliza `validateCliente`) y el formulario (`TerceroForm`), y añaden la persona de contacto.
+
+Una **compra** (`/compras/nueva`, con el mismo diseño de caja que la venta) registra el proveedor, su número de
+factura y, por producto, la cantidad y el costo unitario con IVA incluido. Suma el stock con un movimiento de
+inventario y recalcula el **costo promedio ponderado** del producto: 10 und a $1.000 + 10 und a $1.400 → $1.200
+(si no había stock o el costo era desconocido, el de la compra pasa a ser el costo). Con el costo, la tabla de
+productos muestra el **margen** sobre el precio. Una compra se anula solo si su stock sigue disponible: las
+unidades salen y el costo vuelve a como estaba.
 
 Las ventas no se borran: se **anulan**, quedan en el historial y devuelven su stock. Cada venta guarda
 una copia del nombre y el precio de sus productos, así que editar el catálogo no altera el historial.

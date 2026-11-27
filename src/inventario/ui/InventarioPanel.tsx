@@ -6,7 +6,7 @@ import { NumberStepper } from "../../components/NumberStepper.tsx";
 import primitives from "../../components/primitives.module.css";
 import table from "../../components/table.module.css";
 import { estadoStock, type Producto } from "../../productos/domain/producto.ts";
-import { formatDateTime, formatNumber } from "../../shared/format.ts";
+import { formatDateTime, formatNumber, formatPesos } from "../../shared/format.ts";
 import type { InventarioService } from "../application/inventarioService.ts";
 import { MOTIVO_MAX, describirMovimiento, type Movimiento } from "../domain/movimiento.ts";
 import styles from "./InventarioPanel.module.css";
@@ -90,6 +90,11 @@ export function InventarioPanel({ producto, service, onChange, onClose }: Invent
           <p className={styles.label}>Stock actual</p>
           <p className={styles.stock}>
             {formatNumber(producto.stock)} <span>{producto.unidad}</span>
+          </p>
+          <p className={styles.costo}>
+            {producto.costo > 0
+              ? `Costo promedio ${formatPesos(producto.costo)} c/u`
+              : "Sin costo: se calcula con la primera compra"}
           </p>
         </div>
         {estado !== "ok" && (
