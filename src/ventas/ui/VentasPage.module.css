@@ -44,21 +44,63 @@
   color: var(--fg-muted);
 }
 
-.total {
+.descuento {
+  width: 5.5rem;
+  max-width: 100%;
+}
+
+.descuentoWrap {
+  position: relative;
   display: flex;
-  justify-content: flex-end;
-  align-items: baseline;
-  gap: 1rem;
+  align-items: center;
+}
+
+.descuentoWrap input {
+  padding-right: 1.8rem;
+  font-family: var(--font-mono);
+  text-align: right;
+}
+
+.descuentoWrap span {
+  position: absolute;
+  right: 0.75rem;
+  color: var(--fg-muted);
+  pointer-events: none;
+}
+
+.ahorro {
+  color: var(--green);
+}
+
+/* Subtotal, discount, total and IVA included, right-aligned under the lines. */
+.totales {
+  display: grid;
+  justify-items: end;
+  gap: 0.2rem;
   margin-top: 0.85rem;
   color: var(--fg-muted);
 }
 
-.total strong {
+.totales > div {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.totales dd {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.totalRow dd {
   font-family: var(--font-display);
   font-size: 1.6rem;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
   color: var(--fg);
+}
+
+.ivaRow {
+  font-size: 0.8rem;
 }
 
 .tachado {
@@ -103,6 +145,11 @@
 }
 
 @media (max-width: 720px) {
+  /* Quantity steppers and discount fields need the whole card width: label above. */
+  .lineas td.stacked {
+    grid-template-columns: 1fr;
+  }
+
   .totalCell {
     justify-items: start;
   }

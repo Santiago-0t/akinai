@@ -7,6 +7,7 @@ import table from "../../components/table.module.css";
 import { formatDateTime, formatNumber, formatPesos } from "../../shared/format.ts";
 import type { AnularResult } from "../application/ventaService.ts";
 import type { Venta } from "../domain/venta.ts";
+import { Totales } from "./Totales.tsx";
 import styles from "./VentasPage.module.css";
 
 type VentaDetalleProps = {
@@ -20,6 +21,7 @@ export function VentaDetalle({ venta, onAnular, onClose }: VentaDetalleProps) {
   const [anulando, setAnulando] = useState(false);
   const [error, setError] = useState("");
   const anulada = venta.estado === "anulada";
+  const conDescuento = venta.lineas.some((linea) => linea.descuentoValor > 0);
 
   const anular = async () => {
     setAnulando(true);
@@ -73,6 +75,11 @@ export function VentaDetalle({ venta, onAnular, onClose }: VentaDetalleProps) {
               <th scope="col" className={table.numeric}>
                 Cantidad
               </th>
+              {conDescuento && (
+                <th scope="col" className={table.numeric}>
+                  Descuento
+                </th>
+              )}
               <th scope="col" className={table.numeric}>
                 Subtotal
               </th>
@@ -93,6 +100,13 @@ export function VentaDetalle({ venta, onAnular, onClose }: VentaDetalleProps) {
                 <td data-label="Cantidad" className={cx(table.mono, table.numeric)}>
                   {formatNumber(linea.cantidad)} {linea.unidad}
                 </td>
+                {conDescuento && (
+                  <td data-label="Descuento" className={cx(table.mono, table.numeric)}>
+                    {linea.descuento > 0
+                      ? `${linea.descuento} % · − ${formatPesos(linea.descuentoValor)}`
+                      : "—"}
+                  </td>
+                )}
                 <td data-label="Subtotal" className={cx(table.mono, table.numeric)}>
                   {formatPesos(linea.subtotal)}
                 </td>
@@ -102,10 +116,7 @@ export function VentaDetalle({ venta, onAnular, onClose }: VentaDetalleProps) {
         </table>
       </div>
 
-      <p className={styles.total}>
-        <span>Total</span>
-        <strong className={cx(anulada && styles.tachado)}>{formatPesos(venta.total)}</strong>
-      </p>
+      <Totales totales={venta} tachado={anulada} />
 
       {venta.notas && <p className={styles.notas}>{venta.notas}</p>}
 

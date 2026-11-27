@@ -5,8 +5,10 @@ import {
   CONSUMIDOR_FINAL,
   NOTAS_MAX,
   calcularTotal,
+  calcularTotales,
   crearLinea,
   validateCantidad,
+  validateDescuento,
   type Venta,
   type VentaErrors,
   type VentaInput,
@@ -63,8 +65,13 @@ export function createVentaService(
     // Validate every line before writing anything, so a rejected sale leaves stock untouched.
     const catalog = new Map((await productos.findAll()).map((p) => [p.id, p]));
     const lineErrors: Record<string, string> = {};
+    const discountErrors: Record<string, string> = {};
     const seen = new Set<string>();
-    for (const { productoId, cantidad } of input.lineas) {
+    for (const { productoId, cantidad, descuento = 0 } of input.lineas) {
+      const discountError = validateDescuento(descuento);
+      if (discountError) {
+        discountErrors[productoId] = discountError;
+      }
       const producto = catalog.get(productoId);
       if (seen.has(productoId)) {
         lineErrors[productoId] = "El producto está repetido; ajuste la cantidad en una sola línea.";
@@ -81,12 +88,15 @@ export function createVentaService(
     if (Object.keys(lineErrors).length > 0) {
       errors.lineas = lineErrors;
     }
+    if (Object.keys(discountErrors).length > 0) {
+      errors.descuentos = discountErrors;
+    }
     if (Object.keys(errors).length > 0) {
       return { ok: false, errors };
     }
 
-    const lineas = input.lineas.map(({ productoId, cantidad }) =>
-      crearLinea(catalog.get(productoId)!, cantidad),
+    const lineas = input.lineas.map(({ productoId, cantidad, descuento = 0 }) =>
+      crearLinea(catalog.get(productoId)!, cantidad, descuento),
     );
     const numero = (await ventas.findAll()).reduce((max, v) => Math.max(max, v.numero), 0) + 1;
     const venta: Venta = {
@@ -96,7 +106,7 @@ export function createVentaService(
       clienteId: input.clienteId,
       clienteNombre,
       lineas,
-      total: calcularTotal(lineas),
+      ...calcularTotales(lineas),
       notas,
       estado: "registrada",
       anuladaEn: null,

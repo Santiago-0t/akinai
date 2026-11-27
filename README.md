@@ -14,7 +14,7 @@ Base de un ERP pequeño para gestionar clientes, productos y ventas, hecho con R
 | `/login` | Inicio de sesión | Estructura |
 | `/clientes` | Clientes | Listo: listado, búsqueda, alta, edición y borrado |
 | `/productos` | Productos | Listo: catálogo, búsqueda, filtro de stock bajo, alta, edición y borrado |
-| `/ventas` | Ventas | Listo: registro con descuento de stock, historial, búsqueda y anulación |
+| `/ventas` | Ventas | Listo: registro con descuentos e IVA, descuento de stock, historial, búsqueda y anulación |
 
 Clientes, productos y ventas se guardan por ahora en el `localStorage` del navegador, detrás de los
 puertos `ClienteRepository`, `ProductoRepository` y `VentaRepository`; al llegar el backend solo cambia
@@ -26,7 +26,10 @@ Las ventas no se borran: se **anulan**, quedan en el historial y devuelven su st
 una copia del nombre y el precio de sus productos, así que editar el catálogo no altera el historial.
 
 Cada producto tiene su **tarifa de IVA** (19 %, 5 % o exento) y su precio ya la incluye: es lo que paga el
-cliente. Los productos guardados antes de existir la tarifa se leen con 19 %.
+cliente. Los productos guardados antes de existir la tarifa se leen con 19 %. En la venta cada línea admite un
+**descuento** en porcentaje, y la venta muestra subtotal, descuento, total y el IVA que el total ya incluye por
+tarifa (base = total ÷ (1 + tarifa), redondeado una vez por tarifa). Las ventas anteriores a este cambio se
+siguen mostrando tal como se cobraron, sin desglose de IVA.
 
 Los formularios solo aceptan los caracteres válidos de cada campo (precios con dígitos y punto de miles,
 documentos según su tipo, nombres con letras, números y `. , - & ' ( )`…). La regla vive en un solo lugar,
@@ -62,7 +65,6 @@ CSS puro con **CSS Modules** (integrado en Vite, sin dependencias):
 
 ## Siguientes fases
 
-- IVA y descuentos en las ventas.
 - Conectar los indicadores del inicio a los datos reales.
 - Autenticación y persistencia de datos.
 

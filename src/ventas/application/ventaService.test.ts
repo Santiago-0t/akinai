@@ -92,9 +92,12 @@ describe("ventaService.registrar", () => {
         clienteId: "c1",
         clienteNombre: "Ferretería El Roble",
         lineas: [
-          { productoId: "p1", codigo: "CUA-A5", nombre: "Cuaderno A5", unidad: "und", precioUnitario: 12500, cantidad: 2, subtotal: 25000 },
-          { productoId: "p2", codigo: "BOR-01", nombre: "Borrador", unidad: "und", precioUnitario: 1500, cantidad: 3, subtotal: 4500 },
+          { productoId: "p1", codigo: "CUA-A5", nombre: "Cuaderno A5", unidad: "und", precioUnitario: 12500, cantidad: 2, descuento: 0, descuentoValor: 0, tarifaIva: 19, subtotal: 25000 },
+          { productoId: "p2", codigo: "BOR-01", nombre: "Borrador", unidad: "und", precioUnitario: 1500, cantidad: 3, descuento: 0, descuentoValor: 0, tarifaIva: 19, subtotal: 4500 },
         ],
+        subtotal: 29500,
+        descuentoTotal: 0,
+        impuestos: [{ tarifa: 19, base: 24790, iva: 4710 }],
         total: 29500,
         notas: "Entregar el lunes",
         estado: "registrada",
@@ -102,6 +105,76 @@ describe("ventaService.registrar", () => {
       },
     });
     expect(await service.list()).toHaveLength(1);
+  });
+
+  it("applies line discounts to the totals and the IVA breakdown", async () => {
+    const result = await service.registrar({
+      clienteId: null,
+      lineas: [
+        { productoId: "p1", cantidad: 2, descuento: 10 },
+        { productoId: "p2", cantidad: 1 },
+      ],
+      notas: "",
+    });
+
+    expect(result.ok && result.venta).toMatchObject({
+      lineas: [
+        { productoId: "p1", descuento: 10, descuentoValor: 2500, subtotal: 22500 },
+        { productoId: "p2", descuento: 0, descuentoValor: 0, subtotal: 1500 },
+      ],
+      subtotal: 26500,
+      descuentoTotal: 2500,
+      impuestos: [{ tarifa: 19, base: 20168, iva: 3832 }],
+      total: 24000,
+    });
+  });
+
+  it("rejects an invalid discount without saving the sale or touching stock", async () => {
+    const result = await service.registrar({
+      clienteId: null,
+      lineas: [{ productoId: "p1", cantidad: 1, descuento: 120 }],
+      notas: "",
+    });
+
+    expect(result).toEqual({
+      ok: false,
+      errors: { descuentos: { p1: "El descuento debe ser un número entero entre 0 y 100." } },
+    });
+    expect(await service.list()).toEqual([]);
+    expect(await stockOf("p1")).toBe(40);
+  });
+
+  it("reads sales saved before discounts and IVA as undiscounted, without a breakdown", async () => {
+    storage.setItem(
+      "akinai.ventas",
+      JSON.stringify([
+        {
+          id: "old",
+          numero: 1,
+          fecha: "2026-11-20T10:00:00.000Z",
+          clienteId: null,
+          clienteNombre: "Consumidor final",
+          lineas: [
+            { productoId: "p1", codigo: "CUA-A5", nombre: "Cuaderno A5", unidad: "und", precioUnitario: 12500, cantidad: 2, subtotal: 25000 },
+          ],
+          total: 25000,
+          notas: "",
+          estado: "registrada",
+          anuladaEn: null,
+        },
+      ]),
+    );
+
+    const [venta] = await service.list();
+    expect(venta).toMatchObject({
+      subtotal: 25000,
+      descuentoTotal: 0,
+      impuestos: null,
+      total: 25000,
+      lineas: [{ descuento: 0, descuentoValor: 0, tarifaIva: null, subtotal: 25000 }],
+    });
+    expect((await service.anular("old")).ok).toBe(true);
+    expect(await stockOf("p1")).toBe(42);
   });
 
   it("discounts the sold quantities from stock", async () => {

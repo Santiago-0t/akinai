@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { Producto } from "../../productos/domain/producto.ts";
-import { calcularTotal, crearLinea, validateCantidad } from "./venta.ts";
+import {
+  calcularTotal,
+  calcularTotales,
+  crearLinea,
+  validateCantidad,
+  validateDescuento,
+} from "./venta.ts";
 
 const cuaderno: Producto = {
   id: "p1",
@@ -25,8 +31,62 @@ describe("crearLinea", () => {
       unidad: "und",
       precioUnitario: 12500,
       cantidad: 3,
+      descuento: 0,
+      descuentoValor: 0,
+      tarifaIva: 19,
       subtotal: 37500,
     });
+  });
+
+  it("applies a percentage discount, rounded to whole pesos", () => {
+    expect(crearLinea({ ...cuaderno, precio: 11900 }, 2, 10)).toMatchObject({
+      descuento: 10,
+      descuentoValor: 2380,
+      subtotal: 21420,
+    });
+    expect(crearLinea({ ...cuaderno, precio: 999 }, 1, 15).descuentoValor).toBe(150);
+  });
+});
+
+describe("calcularTotales", () => {
+  // Prices include IVA: each rate's total splits into base + IVA.
+  it("adds gross amounts and discounts and splits the IVA included per rate", () => {
+    const lineas = [
+      crearLinea({ ...cuaderno, precio: 11900, tarifaIva: 19 }, 2, 10),
+      crearLinea({ ...cuaderno, id: "p2", precio: 10500, tarifaIva: 5 }, 1),
+      crearLinea({ ...cuaderno, id: "p3", precio: 5000, tarifaIva: 0 }, 1),
+    ];
+
+    expect(calcularTotales(lineas)).toEqual({
+      subtotal: 39300,
+      descuentoTotal: 2380,
+      total: 36920,
+      impuestos: [
+        { tarifa: 19, base: 18000, iva: 3420 },
+        { tarifa: 5, base: 10000, iva: 500 },
+        { tarifa: 0, base: 5000, iva: 0 },
+      ],
+    });
+  });
+
+  it("groups lines with the same rate before rounding", () => {
+    const lineas = [crearLinea(cuaderno, 1), crearLinea({ ...cuaderno, id: "p2", precio: 1500 }, 1)];
+
+    expect(calcularTotales(lineas).impuestos).toEqual([{ tarifa: 19, base: 11765, iva: 2235 }]);
+  });
+
+  it("is zero without lines", () => {
+    expect(calcularTotales([])).toEqual({ subtotal: 0, descuentoTotal: 0, total: 0, impuestos: [] });
+  });
+});
+
+describe("validateDescuento", () => {
+  it.each([0, 15, 100])("accepts %i %%", (descuento) => {
+    expect(validateDescuento(descuento)).toBeUndefined();
+  });
+
+  it.each([-1, 101, 2.5, Number.NaN])("rejects %s", (descuento) => {
+    expect(validateDescuento(descuento)).toBe("El descuento debe ser un número entero entre 0 y 100.");
   });
 });
 

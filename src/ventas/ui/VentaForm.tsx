@@ -8,19 +8,27 @@ import primitives from "../../components/primitives.module.css";
 import table from "../../components/table.module.css";
 import { NumberStepper } from "../../components/NumberStepper.tsx";
 import type { Producto } from "../../productos/domain/producto.ts";
+import { restrictInput } from "../../components/restrictInput.ts";
 import { useCountUp } from "../../hooks/useCountUp.ts";
+import { CHARSETS } from "../../shared/charset.ts";
 import { formatNumber, formatPesos } from "../../shared/format.ts";
 import type { RegistrarResult } from "../application/ventaService.ts";
 import {
   CONSUMIDOR_FINAL,
   NOTAS_MAX,
+  calcularTotales,
+  crearLinea,
   validateCantidad,
+  validateDescuento,
+  type LineaVenta,
   type VentaErrors,
   type VentaInput,
 } from "../domain/venta.ts";
+import { Totales } from "./Totales.tsx";
 import styles from "./VentasPage.module.css";
 
-type LineaDraft = { productoId: string; cantidad: string };
+/** Quantity and discount as typed; an empty discount means 0. */
+type LineaDraft = { productoId: string; cantidad: string; descuento: string };
 
 type VentaFormProps = {
   productos: readonly Producto[];
@@ -30,6 +38,7 @@ type VentaFormProps = {
 };
 
 const parseCantidad = (text: string) => (text.trim() === "" ? Number.NaN : Number(text));
+const parseDescuento = (text: string) => (text.trim() === "" ? 0 : Number(text));
 
 export function VentaForm({ productos, clientes, onSubmit, onCancel }: VentaFormProps) {
   const [clienteId, setClienteId] = useState("");
@@ -50,23 +59,45 @@ export function VentaForm({ productos, clientes, onSubmit, onCancel }: VentaForm
     );
   };
 
-  const subtotal = (linea: LineaDraft) => {
-    const cantidad = parseCantidad(linea.cantidad);
+  const discountError = (linea: LineaDraft) =>
+    errors.descuentos?.[linea.productoId] ?? validateDescuento(parseDescuento(linea.descuento));
+
+  // Preview of each line as the sale will store it; an invalid quantity or discount counts as 0.
+  const preview = (linea: LineaDraft): LineaVenta | undefined => {
     const producto = catalog.get(linea.productoId);
-    return producto && Number.isInteger(cantidad) && cantidad > 0 ? producto.precio * cantidad : 0;
+    if (!producto) {
+      return undefined;
+    }
+    const cantidad = parseCantidad(linea.cantidad);
+    const descuento = parseDescuento(linea.descuento);
+    return crearLinea(
+      producto,
+      Number.isInteger(cantidad) && cantidad > 0 ? cantidad : 0,
+      validateDescuento(descuento) ? 0 : descuento,
+    );
   };
 
-  const total = lineas.reduce((sum, linea) => sum + subtotal(linea), 0);
-  const totalAnimado = useCountUp(total, 450);
-  const hasLineErrors = lineas.some((linea) => lineError(linea) !== undefined);
+  const totales = calcularTotales(lineas.flatMap((linea) => preview(linea) ?? []));
+  const totalAnimado = useCountUp(totales.total, 450);
+  const hasLineErrors = lineas.some(
+    (linea) => lineError(linea) !== undefined || discountError(linea) !== undefined,
+  );
 
   const clearLineError = (productoId: string) =>
-    setErrors(({ lineas: lineErrors, general: _general, ...rest }) => {
-      if (!lineErrors) {
-        return rest;
-      }
-      const { [productoId]: _cleared, ...others } = lineErrors;
-      return Object.keys(others).length > 0 ? { ...rest, lineas: others } : rest;
+    setErrors(({ lineas: lineErrors, descuentos, general: _general, ...rest }) => {
+      const without = (messages?: Record<string, string>) => {
+        if (!messages) {
+          return undefined;
+        }
+        const { [productoId]: _cleared, ...others } = messages;
+        return Object.keys(others).length > 0 ? others : undefined;
+      };
+      const remaining = { lineas: without(lineErrors), descuentos: without(descuentos) };
+      return {
+        ...rest,
+        ...(remaining.lineas && { lineas: remaining.lineas }),
+        ...(remaining.descuentos && { descuentos: remaining.descuentos }),
+      };
     });
 
   const agregar = () => {
@@ -80,14 +111,14 @@ export function VentaForm({ productos, clientes, onSubmit, onCancel }: VentaForm
               ? { ...l, cantidad: String((parseCantidad(l.cantidad) || 0) + 1) }
               : l,
           )
-        : [...current, { productoId: seleccion, cantidad: "1" }],
+        : [...current, { productoId: seleccion, cantidad: "1", descuento: "" }],
     );
     clearLineError(seleccion);
     setSeleccion("");
   };
 
-  const setCantidad = (productoId: string, cantidad: string) => {
-    setLineas((current) => current.map((l) => (l.productoId === productoId ? { ...l, cantidad } : l)));
+  const setLinea = (productoId: string, change: Partial<LineaDraft>) => {
+    setLineas((current) => current.map((l) => (l.productoId === productoId ? { ...l, ...change } : l)));
     clearLineError(productoId);
   };
 
@@ -101,7 +132,11 @@ export function VentaForm({ productos, clientes, onSubmit, onCancel }: VentaForm
     setSaving(true);
     const result = await onSubmit({
       clienteId: clienteId || null,
-      lineas: lineas.map((l) => ({ productoId: l.productoId, cantidad: parseCantidad(l.cantidad) })),
+      lineas: lineas.map((l) => ({
+        productoId: l.productoId,
+        cantidad: parseCantidad(l.cantidad),
+        descuento: parseDescuento(l.descuento),
+      })),
       notas,
     });
     setSaving(false);
@@ -175,7 +210,7 @@ export function VentaForm({ productos, clientes, onSubmit, onCancel }: VentaForm
           <p className={styles.noLines}>Todavía no hay productos en esta venta.</p>
         ) : (
           <div className={table.wrap}>
-            <table className={table.table}>
+            <table className={cx(table.table, styles.lineas)}>
               <thead>
                 <tr>
                   <th scope="col">Producto</th>
@@ -183,6 +218,7 @@ export function VentaForm({ productos, clientes, onSubmit, onCancel }: VentaForm
                     Precio
                   </th>
                   <th scope="col">Cantidad</th>
+                  <th scope="col">Descuento</th>
                   <th scope="col" className={table.numeric}>
                     Subtotal
                   </th>
@@ -195,7 +231,10 @@ export function VentaForm({ productos, clientes, onSubmit, onCancel }: VentaForm
                 {lineas.map((linea) => {
                   const producto = catalog.get(linea.productoId);
                   const error = lineError(linea);
+                  const descError = discountError(linea);
+                  const linePreview = preview(linea);
                   const inputId = `venta-cantidad-${linea.productoId}`;
+                  const descId = `venta-descuento-${linea.productoId}`;
                   return (
                     <tr key={linea.productoId} className={styles.lineaNueva}>
                       <td data-label="Producto">
@@ -211,7 +250,7 @@ export function VentaForm({ productos, clientes, onSubmit, onCancel }: VentaForm
                       <td data-label="Precio" className={cx(table.mono, table.numeric)}>
                         {producto ? formatPesos(producto.precio) : "—"}
                       </td>
-                      <td data-label="Cantidad">
+                      <td data-label="Cantidad" className={styles.stacked}>
                         <div>
                           <label htmlFor={inputId} className="visually-hidden">
                             Cantidad de {producto?.nombre}
@@ -222,7 +261,7 @@ export function VentaForm({ productos, clientes, onSubmit, onCancel }: VentaForm
                               name={inputId}
                               label={`cantidad de ${producto?.nombre ?? "producto"}`}
                               value={linea.cantidad}
-                              onChange={(value) => setCantidad(linea.productoId, value)}
+                              onChange={(value) => setLinea(linea.productoId, { cantidad: value })}
                               min={1}
                               // The + button stops at the available stock.
                               max={producto?.stock}
@@ -237,8 +276,45 @@ export function VentaForm({ productos, clientes, onSubmit, onCancel }: VentaForm
                           )}
                         </div>
                       </td>
-                      <td data-label="Subtotal" className={cx(table.mono, table.numeric)}>
-                        {formatPesos(subtotal(linea))}
+                      <td data-label="Descuento" className={styles.stacked}>
+                        <div>
+                          <label htmlFor={descId} className="visually-hidden">
+                            Descuento de {producto?.nombre} en porcentaje
+                          </label>
+                          <div className={cx(styles.descuento, styles.descuentoWrap)}>
+                            <input
+                              id={descId}
+                              name={descId}
+                              className={primitives.input}
+                              inputMode="numeric"
+                              autoComplete="off"
+                              placeholder="0"
+                              maxLength={3}
+                              value={linea.descuento}
+                              {...restrictInput(CHARSETS.entero, (value) =>
+                                setLinea(linea.productoId, { descuento: value }),
+                              )}
+                              aria-invalid={descError ? true : undefined}
+                              aria-describedby={descError ? `${descId}-error` : undefined}
+                            />
+                            <span aria-hidden="true">%</span>
+                          </div>
+                          {descError && (
+                            <p id={`${descId}-error`} className={form.error}>
+                              {descError}
+                            </p>
+                          )}
+                        </div>
+                      </td>
+                      <td data-label="Subtotal" className={table.numeric}>
+                        <div className={styles.totalCell}>
+                          <span className={table.mono}>{formatPesos(linePreview?.subtotal ?? 0)}</span>
+                          {linePreview && linePreview.descuentoValor > 0 && (
+                            <span className={cx(table.secondary, styles.ahorro)}>
+                              − {formatPesos(linePreview.descuentoValor)}
+                            </span>
+                          )}
+                        </div>
                       </td>
                       <td className={table.actions}>
                         <button
@@ -257,10 +333,7 @@ export function VentaForm({ productos, clientes, onSubmit, onCancel }: VentaForm
             </table>
           </div>
         )}
-        <p className={styles.total} aria-live="polite">
-          <span>Total</span>
-          <strong>{formatPesos(totalAnimado)}</strong>
-        </p>
+        <Totales totales={totales} totalShown={totalAnimado} />
       </div>
 
       <div className={cx(form.field, form.wide)}>
@@ -286,7 +359,7 @@ export function VentaForm({ productos, clientes, onSubmit, onCancel }: VentaForm
           className={buttonClass({ variant: "primary" })}
           disabled={saving || lineas.length === 0 || hasLineErrors}
         >
-          {saving ? "Registrando…" : `Registrar venta · ${formatPesos(total)}`}
+          {saving ? "Registrando…" : `Registrar venta · ${formatPesos(totales.total)}`}
         </button>
       </div>
     </form>
