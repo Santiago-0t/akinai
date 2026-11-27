@@ -15,6 +15,7 @@ Base de un ERP pequeño para gestionar clientes, productos y ventas, hecho con R
 | `/clientes` | Clientes | Listo: listado, búsqueda, alta, edición y borrado |
 | `/productos` | Productos | Listo: catálogo, búsqueda, filtro de stock bajo, alta, edición, borrado e historial de inventario |
 | `/compras` | Compras | Listo: compras a proveedores con costo promedio, historial, búsqueda y anulación; proveedores |
+| `/informes` | Informes | Listo: ventas, utilidad, IVA y compras por periodo; ventas por día, IVA por tarifa, por producto y por cliente |
 | `/ventas` | Ventas | Listo: registro con descuentos e IVA, descuento de stock, historial, búsqueda y anulación |
 
 Clientes, productos, ventas y movimientos de inventario se guardan por ahora en el `localStorage` del navegador, detrás de los
@@ -41,6 +42,13 @@ inventario y recalcula el **costo promedio ponderado** del producto: 10 und a $1
 (si no había stock o el costo era desconocido, el de la compra pasa a ser el costo). Con el costo, la tabla de
 productos muestra el **margen** sobre el precio. Una compra se anula solo si su stock sigue disponible: las
 unidades salen y el costo vuelve a como estaba.
+
+Los **informes** (`src/informes/`) se calculan en el navegador a partir de ventas y compras, para hoy, esta
+semana (desde el lunes), este mes, el mes anterior o un rango de fechas: total vendido, número de ventas y ticket
+promedio, utilidad y margen, IVA generado y compras del periodo; un gráfico de ventas por día, el IVA por tarifa
+(base gravable, IVA y total, para la declaración) y las ventas por producto y por cliente. La utilidad usa el costo
+que cada línea de venta guarda al venderse (`costoUnitario`); las líneas vendidas sin costo conocido no cuentan para
+el margen, y las ventas anteriores a las tarifas de IVA se informan aparte, sin desglose.
 
 Las ventas no se borran: se **anulan**, quedan en el historial y devuelven su stock. Cada venta guarda
 una copia del nombre y el precio de sus productos, así que editar el catálogo no altera el historial.

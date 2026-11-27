@@ -99,8 +99,8 @@ describe("ventaService.registrar", () => {
         clienteId: "c1",
         clienteNombre: "Ferretería El Roble",
         lineas: [
-          { productoId: "p1", codigo: "CUA-A5", nombre: "Cuaderno A5", unidad: "und", precioUnitario: 12500, cantidad: 2, descuento: 0, descuentoValor: 0, tarifaIva: 19, subtotal: 25000 },
-          { productoId: "p2", codigo: "BOR-01", nombre: "Borrador", unidad: "und", precioUnitario: 1500, cantidad: 3, descuento: 0, descuentoValor: 0, tarifaIva: 19, subtotal: 4500 },
+          { productoId: "p1", codigo: "CUA-A5", nombre: "Cuaderno A5", unidad: "und", precioUnitario: 12500, cantidad: 2, descuento: 0, descuentoValor: 0, tarifaIva: 19, costoUnitario: null, subtotal: 25000 },
+          { productoId: "p2", codigo: "BOR-01", nombre: "Borrador", unidad: "und", precioUnitario: 1500, cantidad: 3, descuento: 0, descuentoValor: 0, tarifaIva: 19, costoUnitario: null, subtotal: 4500 },
         ],
         subtotal: 29500,
         descuentoTotal: 0,
@@ -178,7 +178,7 @@ describe("ventaService.registrar", () => {
       descuentoTotal: 0,
       impuestos: null,
       total: 25000,
-      lineas: [{ descuento: 0, descuentoValor: 0, tarifaIva: null, subtotal: 25000 }],
+      lineas: [{ descuento: 0, descuentoValor: 0, tarifaIva: null, costoUnitario: null, subtotal: 25000 }],
     });
     expect((await service.anular("old")).ok).toBe(true);
     expect(await stockOf("p1")).toBe(42);

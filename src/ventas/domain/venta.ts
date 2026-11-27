@@ -22,6 +22,8 @@ export type LineaVenta = {
   descuentoValor: number;
   /** null on sales saved before IVA rates existed. */
   tarifaIva: TarifaIva | null;
+  /** The product's average cost when sold (for margins); null if unknown then. */
+  costoUnitario: number | null;
   /** What the line charges: price × quantity − discount, IVA included. */
   subtotal: number;
 };
@@ -95,6 +97,7 @@ export function crearLinea(producto: Producto, cantidad: number, descuento = 0):
     descuento,
     descuentoValor,
     tarifaIva: producto.tarifaIva,
+    costoUnitario: producto.costo > 0 ? producto.costo : null,
     subtotal: bruto - descuentoValor,
   };
 }

@@ -37,4 +37,11 @@ export const MODULES: readonly ErpModule[] = [
     description: "Compras a proveedores que suman stock y calculan el costo de cada producto.",
     accent: "cyan",
   },
+  {
+    path: "/informes",
+    label: "Informes",
+    kanji: "帳",
+    description: "Ventas, utilidad e IVA por periodo, por producto y por cliente.",
+    accent: "yellow",
+  },
 ];

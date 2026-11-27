@@ -2,6 +2,7 @@ import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { AppShell } from "./components/AppShell.tsx";
 import Home from "./pages/Home.tsx";
+import { InformesPage } from "./informes/ui/InformesPage.tsx";
 import Login from "./pages/Login.tsx";
 import { ClientesPage } from "./clientes/ui/ClientesPage.tsx";
 import { ComprasPage } from "./compras/ui/ComprasPage.tsx";
@@ -26,6 +27,7 @@ const router = createBrowserRouter([
       { path: "/ventas/nueva", element: <NuevaVentaPage /> },
       { path: "/compras", element: <ComprasPage /> },
       { path: "/compras/nueva", element: <NuevaCompraPage /> },
+      { path: "/informes", element: <InformesPage /> },
     ],
   },
 ]);

@@ -1,0 +1,173 @@
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+}
+
+.preset {
+  padding: 0.45rem 0.8rem;
+  border: 0;
+  border-radius: calc(var(--radius-sm) - 3px);
+  background: transparent;
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.preset[aria-pressed="true"] {
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 1px 4px var(--overlay-shadow);
+}
+
+.rango {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--fg-muted);
+}
+
+.rango input {
+  width: auto;
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--gap);
+}
+
+.seccion {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.subtitulo {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.nota {
+  font-size: 0.85rem;
+  color: var(--fg-muted);
+}
+
+.dosColumnas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: var(--gap);
+  align-items: start;
+}
+
+/* ---------- Sales per day (single-series bars) ---------- */
+
+.grafico {
+  composes: card from "../../components/primitives.module.css";
+  /* Validated with the dataviz palette checks: light #5345c0, dark #8c85ea on the surface. */
+  --barra: light-dark(#5345c0, #8c85ea);
+  position: relative;
+  padding: 1.75rem var(--pad) 0.75rem;
+}
+
+.escala {
+  position: absolute;
+  top: 0.6rem;
+  left: var(--pad);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--fg-muted);
+}
+
+.barras {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  height: 11rem;
+  /* Recessive baseline. */
+  border-bottom: 1px solid var(--line);
+}
+
+.columna {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.barra {
+  width: min(100%, 2.25rem);
+  border-radius: 4px 4px 0 0;
+  background: var(--barra);
+  transition:
+    height 420ms var(--ease-out),
+    opacity 160ms ease;
+}
+
+.barras:hover .columna:not([data-activo]) .barra {
+  opacity: 0.45;
+}
+
+.eje {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  font-size: 0.7rem;
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+.columna:has(.eje) {
+  margin-bottom: 0;
+}
+
+.grafico {
+  padding-bottom: 2rem;
+}
+
+/* Just above the hovered bar, but never above the plot area (it would cover the title). */
+.tooltip {
+  position: absolute;
+  bottom: min(calc(var(--alto, 0%) + 0.4rem), calc(100% - 3.1rem));
+  z-index: 2;
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.45rem 0.65rem;
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  box-shadow: 0 8px 22px var(--overlay-shadow);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tooltip[data-lado="der"] {
+  left: 0;
+}
+
+.tooltip[data-lado="izq"] {
+  right: 0;
+}
+
+.tooltip span {
+  color: var(--fg-muted);
+}
+
+.tooltip strong {
+  font-family: var(--font-mono);
+}

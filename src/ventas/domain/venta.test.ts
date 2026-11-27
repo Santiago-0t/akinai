@@ -36,8 +36,13 @@ describe("crearLinea", () => {
       descuento: 0,
       descuentoValor: 0,
       tarifaIva: 19,
+      costoUnitario: null,
       subtotal: 37500,
     });
+  });
+
+  it("keeps the product's cost at sale time, for margins", () => {
+    expect(crearLinea({ ...cuaderno, costo: 8000 }, 2).costoUnitario).toBe(8000);
   });
 
   it("applies a percentage discount, rounded to whole pesos", () => {
