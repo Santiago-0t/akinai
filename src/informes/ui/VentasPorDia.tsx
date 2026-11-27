@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { formatPesos } from "../../shared/format.ts";
-import styles from "./InformesPage.module.css";
+import styles from "./DashboardPage.module.css";
 
 const diaCorto = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "short" });
 const diaLargo = new Intl.DateTimeFormat("es-CO", { weekday: "long", day: "numeric", month: "long" });

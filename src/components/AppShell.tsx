@@ -13,9 +13,9 @@ const linkClass = ({ isActive }: { isActive: boolean }) => cx(styles.link, isAct
  * Only the active link renders the pill; sharing one name makes it glide between links.
  * Each label gets its own transition name too, so it is painted above the moving pill.
  */
-function NavItem({ to, end, children }: { to: string; end?: boolean; children: ReactNode }) {
+function NavItem({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <NavLink to={to} end={end} className={linkClass}>
+    <NavLink to={to} className={linkClass}>
       {({ isActive }) => (
         <>
           {isActive && (
@@ -23,7 +23,7 @@ function NavItem({ to, end, children }: { to: string; end?: boolean; children: R
               <span className={styles.pill} aria-hidden="true" />
             </ViewTransition>
           )}
-          <ViewTransition name={`nav-label-${to === "/" ? "inicio" : to.slice(1)}`} default="nav-label">
+          <ViewTransition name={`nav-label-${to.slice(1)}`} default="nav-label">
             <span className={styles.label}>{children}</span>
           </ViewTransition>
         </>
@@ -38,7 +38,7 @@ export function AppShell() {
   return (
     <div>
       <header className={styles.header}>
-        <NavLink to="/" className={styles.brand} aria-label="akinai, inicio">
+        <NavLink to="/" className={styles.brand} aria-label="akinai: qué es y cómo funciona">
           <span className={styles.brandKanji} aria-hidden="true">
             商い
           </span>
@@ -46,9 +46,6 @@ export function AppShell() {
         </NavLink>
 
         <nav className={styles.nav} aria-label="Módulos">
-          <NavItem to="/" end>
-            Inicio
-          </NavItem>
           {MODULES.map((module) => (
             <NavItem key={module.path} to={module.path}>
               {module.label}

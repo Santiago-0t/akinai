@@ -79,135 +79,192 @@
 
 /* ---------- Sections ---------- */
 
-.kpis {
+/* ---------- How it works: four numbered steps ---------- */
+
+.pasos {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: var(--gap);
+  list-style: none;
 }
 
-.split {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-  gap: calc(var(--gap) * 2) var(--gap);
-}
-
-/* ---------- Module cards ---------- */
-
-.modules {
-  display: grid;
-  gap: calc(var(--gap) * 0.6);
-}
-
-.module {
+.paso {
   composes: card from "../components/primitives.module.css";
-  display: flex;
-  align-items: center;
-  gap: 1rem;
+  --card-top: 3px solid var(--tint);
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
   padding: var(--pad);
-  transition: transform 260ms var(--ease-out), border-color 200ms ease;
+  transition: transform 260ms var(--ease-out), box-shadow 260ms ease;
 }
 
-.module:hover {
-  transform: translateX(3px);
-  border-color: var(--tint);
+.paso:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--tint) 22%, transparent);
 }
 
-/* Tilt towards the cursor (useSpotlight sets --rx and --ry). */
+/* Tilt towards the cursor (useSpotlight sets --rx and --ry), like the module cards. */
 @media (prefers-reduced-motion: no-preference) {
-  .module:hover {
-    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateX(3px);
+  .paso:hover {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-3px);
   }
 }
 
-.moduleKanji {
+.pasoNumero {
+  position: absolute;
+  top: var(--pad);
+  right: var(--pad);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--fg-muted);
+}
+
+.pasoKanji {
   display: grid;
   place-items: center;
-  flex: none;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2.6rem;
+  height: 2.6rem;
   border-radius: var(--radius-sm);
-  font-size: 1.35rem;
-  color: var(--tint);
   background: color-mix(in srgb, var(--tint) 14%, transparent);
-  transition: transform 220ms cubic-bezier(0.3, 1.5, 0.6, 1);
+  color: var(--tint);
+  font-size: 1.35rem;
 }
 
-.module:hover .moduleKanji {
-  transform: rotate(-8deg) scale(1.1);
-}
-
-.moduleBody {
-  display: grid;
-  gap: 0.15rem;
-}
-
-.moduleTitle {
+.pasoTitulo {
+  font-size: 1.05rem;
   font-weight: 600;
 }
 
-.moduleText {
+.pasoTexto {
   font-size: 0.9rem;
   color: var(--fg-muted);
 }
 
-.moduleArrow {
-  margin-left: auto;
+.pasoEnlace {
+  margin-top: 0.25rem;
+  font-size: 0.9rem;
+  color: var(--tint);
+}
+
+.pasoEnlace:hover span {
+  display: inline-block;
+  transform: translateX(3px);
+}
+
+/* ---------- What's included: equal tiles in one row ---------- */
+
+.mosaico {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.25rem), 1fr));
+  gap: calc(var(--gap) * 0.75);
+}
+
+.modulo {
+  composes: card from "../components/primitives.module.css";
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.1rem 1.1rem 2.4rem;
+  color: var(--fg);
+  transition:
+    transform 260ms var(--ease-out),
+    background 260ms ease,
+    box-shadow 260ms ease;
+}
+
+.modulo:hover {
+  transform: translateY(-3px);
+  background: color-mix(in srgb, var(--tint) 6%, var(--surface));
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--tint) 20%, transparent);
+}
+
+/* A large brush-like kanji, no badge: different from the numbered steps above. */
+.moduloKanji {
+  margin-bottom: 0.35rem;
+  font-size: 2.1rem;
+  line-height: 1;
+  color: var(--tint);
+  transition: transform 300ms var(--ease-spring);
+}
+
+.modulo:hover .moduloKanji {
+  transform: rotate(-6deg) scale(1.08);
+}
+
+.moduloTitulo {
+  font-weight: 600;
+}
+
+.moduloTexto {
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--fg-muted);
+}
+
+.moduloFlecha {
+  position: absolute;
+  right: 1.1rem;
+  bottom: 0.9rem;
   color: var(--tint);
   opacity: 0;
   transform: translateX(-6px);
-  transition: opacity 160ms ease, transform 160ms ease;
+  transition:
+    opacity 220ms ease,
+    transform 300ms var(--ease-spring);
 }
 
-.module:hover .moduleArrow,
-.module:focus-visible .moduleArrow {
+.modulo:hover .moduloFlecha,
+.modulo:focus-visible .moduloFlecha {
   opacity: 1;
   transform: none;
 }
 
-/* ---------- Activity ---------- */
+/* ---------- Good to know: a quiet strip of three facts ---------- */
 
-.activity {
-  composes: card from "../components/primitives.module.css";
-  list-style: none;
-  padding: 0.25rem var(--pad);
-}
-
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateX(-12px);
-  }
-}
-
-.activityItem {
+.franja {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: 1rem;
-  align-items: baseline;
-  padding: 0.75rem 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem 2rem;
+  padding: 1.4rem 0;
+  border-block: var(--border);
+  list-style: none;
+}
+
+.dato {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+
+.datoIcono {
+  flex: none;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0.5rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dato > span {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.dato strong {
   font-size: 0.92rem;
-  /* Rows follow their card's entrance, one after another. */
-  animation: slideIn 480ms var(--ease-out) backwards;
-  animation-delay: calc(var(--i, 0) * 90ms + 200ms + var(--row, 0) * 110ms);
+  font-weight: 600;
 }
 
-.activityItem + .activityItem {
-  border-top: var(--border);
-}
-
-.activityTime,
-.activityAmount {
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.activityTime {
+.dato strong + span {
+  font-size: 0.85rem;
   color: var(--fg-muted);
-}
-
-.activityAmount {
-  color: var(--green);
 }
 
 /*

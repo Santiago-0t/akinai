@@ -4,18 +4,18 @@ Base de un ERP pequeño para gestionar clientes, productos y ventas, hecho con R
 
 > *Akinai* (商い) significa «comercio, negocio» en japonés.
 
-> **Estado: fase 2 completa.** Inicio, Clientes, Productos y Ventas funcionan; el inicio de sesión todavía es un marcador de posición.
+> **Estado:** Dashboard, Clientes, Productos, Ventas y Compras funcionan; el inicio de sesión todavía es un marcador de posición.
 
 ## Módulos
 
 | Ruta | Módulo | Estado |
 |---|---|---|
-| `/` | Inicio | Listo (datos de ejemplo) |
+| `/` | Presentación | Qué es akinai y cómo funciona; se abre desde el logo «akinai» |
 | `/login` | Inicio de sesión | Estructura |
 | `/clientes` | Clientes | Listo: listado, búsqueda, alta, edición y borrado |
 | `/productos` | Productos | Listo: catálogo, búsqueda, filtro de stock bajo, alta, edición, borrado e historial de inventario |
 | `/compras` | Compras | Listo: compras a proveedores con costo promedio, historial, búsqueda y anulación; proveedores |
-| `/informes` | Informes | Listo: ventas, utilidad, IVA y compras por periodo; ventas por día, IVA por tarifa, por producto y por cliente |
+| `/dashboard` | Dashboard | Listo: ventas, utilidad, IVA y compras por periodo; ventas por día, IVA por tarifa, por producto y por cliente (antes `/informes`, que redirige aquí) |
 | `/ventas` | Ventas | Listo: registro con descuentos e IVA, descuento de stock, historial, búsqueda y anulación |
 
 Clientes, productos, ventas y movimientos de inventario se guardan por ahora en el `localStorage` del navegador, detrás de los
@@ -44,7 +44,7 @@ productos muestra el **margen** sobre el precio. Una compra se anula solo si su 
 unidades salen y el costo vuelve al que tenía antes de la compra (cada línea lo guarda), salvo que una compra
 posterior ya lo haya cambiado; en ese caso se conserva el actual.
 
-Los **informes** (`src/informes/`) se calculan en el navegador a partir de ventas y compras, para hoy, esta
+El **dashboard** (primer enlace de la barra; cálculos en `src/informes/`) se calcula en el navegador a partir de ventas y compras, para hoy, esta
 semana (desde el lunes), este mes, el mes anterior o un rango de fechas: total vendido, número de ventas y ticket
 promedio, utilidad y margen, IVA generado y compras del periodo; un gráfico de ventas por día, el IVA por tarifa
 (base gravable, IVA y total, para la declaración) y las ventas por producto y por cliente. La utilidad usa el costo
@@ -105,7 +105,6 @@ CSS puro con **CSS Modules** (integrado en Vite, sin dependencias):
 
 ## Siguientes fases
 
-- Conectar los indicadores del inicio a los datos reales.
 - Autenticación y persistencia de datos.
 
 ## Ejecutar

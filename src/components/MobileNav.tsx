@@ -1,14 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { NavLink, useLocation } from "react-router";
+import { Link, NavLink, useLocation } from "react-router";
 import { MODULES } from "../modules.ts";
 import { cx } from "./cx.ts";
 import styles from "./MobileNav.module.css";
 import { ThemeToggle } from "./ThemeToggle.tsx";
 
-const LINKS = [
-  { path: "/", label: "Inicio", kanji: "商", end: true },
-  ...MODULES.map((module) => ({ path: module.path, label: module.label, kanji: module.kanji, end: false })),
-];
+const LINKS = MODULES.map((module) => ({ path: module.path, label: module.label, kanji: module.kanji }));
 
 /**
  * Phone navigation: a ☰ button opens a side drawer (a native modal <dialog>, so focus is
@@ -63,12 +60,13 @@ export function MobileNav() {
       >
         <div className={styles.panel}>
           <div className={styles.top}>
-            <span className={styles.brand}>
+            {/* The brand leads to the homepage that explains the system, as in the header. */}
+            <Link to="/" className={styles.brand} onClick={() => setOpen(false)} aria-label="akinai: qué es y cómo funciona">
               <span className={styles.brandKanji} aria-hidden="true">
                 商い
               </span>
               akinai
-            </span>
+            </Link>
             <button
               type="button"
               className={styles.close}
@@ -86,7 +84,6 @@ export function MobileNav() {
               <NavLink
                 key={link.path}
                 to={link.path}
-                end={link.end}
                 className={({ isActive }) => cx(styles.link, isActive && styles.active)}
                 style={{ "--n": index } as CSSProperties}
                 onClick={() => setOpen(false)}

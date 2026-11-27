@@ -22,7 +22,7 @@ import {
   type Periodo,
 } from "../application/informes.ts";
 import { VentasPorDia } from "./VentasPorDia.tsx";
-import styles from "./InformesPage.module.css";
+import styles from "./DashboardPage.module.css";
 
 const PRESETS = [
   { tipo: "hoy", label: "Hoy" },
@@ -38,10 +38,10 @@ const pct = (valor: number | null) => (valor === null ? "—" : `${valor.toLocal
 const pesos = (valor: number) => formatPesos(valor).replace(" ", "\u00a0");
 
 /**
- * Reports for a period: sales, profit, IVA collected and purchases; sales per day,
+ * Dashboard: the business at a glance for a period: sales, profit, IVA collected and purchases; sales per day,
  * IVA per rate (for the tax return), and sales per product and per client.
  */
-export function InformesPage() {
+export function DashboardPage() {
   const [ventas, setVentas] = useState<Venta[]>([]);
   const [compras, setCompras] = useState<Compra[]>([]);
   const [loading, setLoading] = useState(true);
@@ -80,7 +80,7 @@ export function InformesPage() {
           <p className={primitives.eyebrow}>
             <span aria-hidden="true">帳</span> Módulo
           </p>
-          <h1 className={page.title}>Informes</h1>
+          <h1 className={page.title}>Dashboard</h1>
           <p className={page.lead}>{describePeriodo}.</p>
         </div>
       </header>
