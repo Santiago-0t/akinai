@@ -52,5 +52,5 @@ export function useCrud<T, Input, Result extends { ok: boolean }>(
     [service, refresh],
   );
 
-  return { items, loading, create, update, remove };
+  return { items, loading, create, update, remove, refresh };
 }

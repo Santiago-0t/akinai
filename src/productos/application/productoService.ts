@@ -1,3 +1,5 @@
+import { moverStock } from "../../inventario/application/inventarioService.ts";
+import type { MovimientoRepository } from "../../inventario/domain/movimientoRepository.ts";
 import { compareText, matchesQuery } from "../../shared/text.ts";
 import {
   estadoStock,
@@ -29,10 +31,20 @@ function takesCode(productos: Producto[], data: ProductoData, exceptId?: string)
   return productos.some((p) => p.id !== exceptId && p.codigo === data.codigo);
 }
 
+type ProductoServiceOptions = {
+  /** Where the initial stock of new products is recorded; without it nothing is recorded. */
+  movimientos?: MovimientoRepository;
+  newId?: () => string;
+  now?: () => Date;
+};
+
 export function createProductoService(
   repository: ProductoRepository,
-  newId: () => string = () => crypto.randomUUID(),
-  now: () => Date = () => new Date(),
+  {
+    movimientos,
+    newId = () => crypto.randomUUID(),
+    now = () => new Date(),
+  }: ProductoServiceOptions = {},
 ): ProductoService {
   async function list() {
     return (await repository.findAll()).sort(byName);
@@ -47,8 +59,20 @@ export function createProductoService(
     if (takesCode(await repository.findAll(), data)) {
       return { ok: false, errors: { codigo: DUPLICATE_CODE } };
     }
-    const producto: Producto = { ...data, id: newId(), creadoEn: now().toISOString() };
-    await repository.save(producto);
+    const creadoEn = now().toISOString();
+    const producto: Producto = { ...data, id: newId(), creadoEn };
+    if (movimientos && producto.stock > 0) {
+      // Saved with 0, then raised to its stock by the "inicial" movement that explains it.
+      await moverStock(
+        { productos: repository, movimientos },
+        { ...producto, stock: 0 },
+        { tipo: "inicial", stockNuevo: producto.stock },
+        newId(),
+        creadoEn,
+      );
+    } else {
+      await repository.save(producto);
+    }
     return { ok: true, producto };
   }
 
@@ -66,7 +90,8 @@ export function createProductoService(
     if (takesCode(productos, data, id)) {
       return { ok: false, errors: { codigo: DUPLICATE_CODE } };
     }
-    const producto: Producto = { ...existing, ...data };
+    // Stock only changes through inventory movements (entries, adjustments, sales).
+    const producto: Producto = { ...existing, ...data, stock: existing.stock };
     await repository.save(producto);
     return { ok: true, producto };
   }

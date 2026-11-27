@@ -1,4 +1,6 @@
 import type { ClienteRepository } from "../../clientes/domain/clienteRepository.ts";
+import { moverStock } from "../../inventario/application/inventarioService.ts";
+import type { MovimientoRepository } from "../../inventario/domain/movimientoRepository.ts";
 import type { ProductoRepository } from "../../productos/domain/productoRepository.ts";
 import { matchesQuery } from "../../shared/text.ts";
 import {
@@ -28,12 +30,13 @@ type Repositories = {
   ventas: VentaRepository;
   productos: ProductoRepository;
   clientes: ClienteRepository;
+  movimientos: MovimientoRepository;
 };
 
 const byNumeroDesc = (a: Venta, b: Venta) => b.numero - a.numero;
 
 export function createVentaService(
-  { ventas, productos, clientes }: Repositories,
+  { ventas, productos, clientes, movimientos }: Repositories,
   newId: () => string = () => crypto.randomUUID(),
   now: () => Date = () => new Date(),
 ): VentaService {
@@ -114,7 +117,13 @@ export function createVentaService(
 
     for (const linea of lineas) {
       const producto = catalog.get(linea.productoId)!;
-      await productos.save({ ...producto, stock: producto.stock - linea.cantidad });
+      await moverStock(
+        { productos, movimientos },
+        producto,
+        { tipo: "venta", stockNuevo: producto.stock - linea.cantidad, ventaNumero: numero },
+        newId(),
+        venta.fecha,
+      );
     }
     await ventas.save(venta);
     return { ok: true, venta };
@@ -129,15 +138,22 @@ export function createVentaService(
       return { ok: false, error: "La venta ya estaba anulada." };
     }
 
+    const anuladaEn = now().toISOString();
     const catalog = new Map((await productos.findAll()).map((p) => [p.id, p]));
     for (const linea of venta.lineas) {
       const producto = catalog.get(linea.productoId);
       // A product deleted after the sale has no stock to return.
       if (producto) {
-        await productos.save({ ...producto, stock: producto.stock + linea.cantidad });
+        await moverStock(
+          { productos, movimientos },
+          producto,
+          { tipo: "anulacion", stockNuevo: producto.stock + linea.cantidad, ventaNumero: venta.numero },
+          newId(),
+          anuladaEn,
+        );
       }
     }
-    const anulada: Venta = { ...venta, estado: "anulada", anuladaEn: now().toISOString() };
+    const anulada: Venta = { ...venta, estado: "anulada", anuladaEn };
     await ventas.save(anulada);
     return { ok: true, venta: anulada };
   }

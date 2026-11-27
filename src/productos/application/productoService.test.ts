@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { ProductoInput } from "../domain/producto.ts";
+import { LocalStorageMovimientoRepository } from "../../inventario/infrastructure/localStorageMovimientoRepository.ts";
 import { LocalStorageProductoRepository } from "../infrastructure/localStorageProductoRepository.ts";
 import {
   createProductoService,
@@ -36,8 +37,12 @@ let service: ProductoService;
 
 beforeEach(() => {
   storage = new MemoryStorage();
-  service = createProductoService(new LocalStorageProductoRepository(storage));
+  service = createProductoService(new LocalStorageProductoRepository(storage), {
+    movimientos: new LocalStorageMovimientoRepository(storage),
+  });
 });
+
+const movimientos = async () => new LocalStorageMovimientoRepository(storage).findAll();
 
 describe("productoService", () => {
   it("starts with no products", async () => {
@@ -64,7 +69,8 @@ describe("productoService", () => {
   it("keeps clients and products in separate storage keys", async () => {
     await service.create(input());
 
-    expect([...storage.data.keys()]).toEqual(["akinai.productos"]);
+    // The initial stock goes to the movement history, under its own key.
+    expect([...storage.data.keys()].sort()).toEqual(["akinai.movimientos", "akinai.productos"]);
   });
 
   it("lists products sorted by name, ignoring case and accents", async () => {
@@ -97,10 +103,10 @@ describe("productoService", () => {
     await service.create(input());
     const [original] = await service.list();
 
-    const result = await service.update(original.id, input({ stock: "35" }));
+    const result = await service.update(original.id, input({ nombre: "Cuaderno A5 rayado" }));
 
     expect(result.ok).toBe(true);
-    expect((await service.list())[0]).toEqual({ ...original, stock: 35 });
+    expect((await service.list())[0]).toEqual({ ...original, nombre: "Cuaderno A5 rayado" });
   });
 
   it("lets a product keep its own code when updating", async () => {
@@ -159,6 +165,36 @@ describe("productoService", () => {
     );
 
     expect((await service.list())[0]).toMatchObject({ id: "old", tarifaIva: 19 });
+  });
+
+  it("records the initial stock as the product's first movement", async () => {
+    const result = await service.create(input({ stock: "40" }));
+
+    expect(await movimientos()).toEqual([
+      expect.objectContaining({
+        productoId: result.ok ? result.producto.id : "",
+        tipo: "inicial",
+        cantidad: 40,
+        stockAnterior: 0,
+        stockNuevo: 40,
+      }),
+    ]);
+  });
+
+  it("records no movement for a product created without stock", async () => {
+    await service.create(input({ stock: "" }));
+
+    expect(await movimientos()).toEqual([]);
+  });
+
+  it("keeps the stock when updating: it only changes through inventory movements", async () => {
+    await service.create(input({ stock: "40" }));
+    const [producto] = await service.list();
+
+    const result = await service.update(producto.id, input({ nombre: "Cuaderno A5 rayado", stock: "99" }));
+
+    expect(result.ok && result.producto).toMatchObject({ nombre: "Cuaderno A5 rayado", stock: 40 });
+    expect(await movimientos()).toHaveLength(1);
   });
 
   it("stores the chosen IVA rate", async () => {

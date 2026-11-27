@@ -13,11 +13,12 @@ const ESTADO_LABEL: Record<Exclude<EstadoStock, "ok">, string> = {
 
 type ProductoTableProps = {
   productos: readonly Producto[];
+  onInventario: (producto: Producto) => void;
   onEdit: (producto: Producto) => void;
   onDelete: (producto: Producto) => void;
 };
 
-export function ProductoTable({ productos, onEdit, onDelete }: ProductoTableProps) {
+export function ProductoTable({ productos, onInventario, onEdit, onDelete }: ProductoTableProps) {
   return (
     <div className={table.wrap}>
       <table className={table.table}>
@@ -76,6 +77,14 @@ export function ProductoTable({ productos, onEdit, onDelete }: ProductoTableProp
                   </div>
                 </td>
                 <td className={table.actions}>
+                  <button
+                    type="button"
+                    className={buttonClass({ size: "small" })}
+                    onClick={() => onInventario(producto)}
+                    aria-label={`Inventario de ${producto.nombre}`}
+                  >
+                    Inventario
+                  </button>
                   <button
                     type="button"
                     className={buttonClass({ size: "small" })}

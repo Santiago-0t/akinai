@@ -13,12 +13,12 @@ Base de un ERP pequeño para gestionar clientes, productos y ventas, hecho con R
 | `/` | Inicio | Listo (datos de ejemplo) |
 | `/login` | Inicio de sesión | Estructura |
 | `/clientes` | Clientes | Listo: listado, búsqueda, alta, edición y borrado |
-| `/productos` | Productos | Listo: catálogo, búsqueda, filtro de stock bajo, alta, edición y borrado |
+| `/productos` | Productos | Listo: catálogo, búsqueda, filtro de stock bajo, alta, edición, borrado e historial de inventario |
 | `/ventas` | Ventas | Listo: registro con descuentos e IVA, descuento de stock, historial, búsqueda y anulación |
 
-Clientes, productos y ventas se guardan por ahora en el `localStorage` del navegador, detrás de los
-puertos `ClienteRepository`, `ProductoRepository` y `VentaRepository`; al llegar el backend solo cambia
-el adaptador en el `composition.ts` de cada módulo. Cada módulo (`src/clientes/`, `src/productos/`,
+Clientes, productos, ventas y movimientos de inventario se guardan por ahora en el `localStorage` del navegador, detrás de los
+puertos `ClienteRepository`, `ProductoRepository`, `VentaRepository` y `MovimientoRepository`; al llegar el backend solo cambia
+el adaptador en el `composition.ts` de cada módulo. Cada módulo (`src/clientes/`, `src/productos/`, `src/inventario/`,
 `src/ventas/`) se organiza en `domain/`, `application/`, `infrastructure/` y `ui/`; lo común vive
 en `src/shared/`.
 
@@ -30,6 +30,12 @@ cliente. Los productos guardados antes de existir la tarifa se leen con 19 %. En
 **descuento** en porcentaje, y la venta muestra subtotal, descuento, total y el IVA que el total ya incluye por
 tarifa (base = total ÷ (1 + tarifa), redondeado una vez por tarifa). Las ventas anteriores a este cambio se
 siguen mostrando tal como se cobraron, sin desglose de IVA.
+
+El **inventario** guarda cada cambio de stock como un movimiento (`src/inventario/`, clave
+`akinai.movimientos`): el stock inicial al crear el producto, las ventas, las anulaciones y dos acciones
+manuales del botón *Inventario* de cada producto, **Registrar entrada** (suma unidades) y **Ajustar stock**
+(fija lo contado), ambas con motivo obligatorio. El stock ya no se edita en el formulario del producto: solo se
+indica al crearlo. Todos los cambios pasan por `moverStock`, que actualiza el producto y registra el movimiento.
 
 Los formularios solo aceptan los caracteres válidos de cada campo (precios con dígitos y punto de miles,
 documentos según su tipo, nombres con letras, números y `. , - & ' ( )`…). La regla vive en un solo lugar,

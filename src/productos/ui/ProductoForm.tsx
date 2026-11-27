@@ -30,6 +30,8 @@ type ProductoFormProps = {
   initial: ProductoInput;
   categorias: readonly string[];
   submitLabel: string;
+  /** Stock is typed only when creating; afterwards it changes through inventory movements. */
+  stockEditable?: boolean;
   onSubmit: (input: ProductoInput) => Promise<SaveProductoResult>;
   onCancel: () => void;
 };
@@ -38,6 +40,7 @@ export function ProductoForm({
   initial,
   categorias,
   submitLabel,
+  stockEditable = true,
   onSubmit,
   onCancel,
 }: ProductoFormProps) {
@@ -161,18 +164,34 @@ export function ProductoForm({
         />
       </div>
 
-      <div className={styles.field}>
-        <label htmlFor="producto-stock">Stock</label>
-        <NumberStepper
-          id="producto-stock"
-          name="stock"
-          label="stock"
-          value={values.stock}
-          onChange={(value) => set("stock", value)}
-          {...describedBy("stock")}
-        />
-        {error("stock")}
-      </div>
+      {stockEditable ? (
+        <div className={styles.field}>
+          <label htmlFor="producto-stock">Stock inicial</label>
+          <NumberStepper
+            id="producto-stock"
+            name="stock"
+            label="stock inicial"
+            value={values.stock}
+            onChange={(value) => set("stock", value)}
+            {...describedBy("stock")}
+          />
+          {error("stock")}
+        </div>
+      ) : (
+        <div className={styles.field}>
+          <label htmlFor="producto-stock">Stock</label>
+          <input
+            id="producto-stock"
+            className={primitives.input}
+            value={`${values.stock || "0"} ${values.unidad}`}
+            readOnly
+            aria-describedby="producto-stock-hint"
+          />
+          <p id="producto-stock-hint" className={styles.hint}>
+            Cámbielo con Registrar entrada o Ajustar stock, en Inventario.
+          </p>
+        </div>
+      )}
 
       <div className={styles.field}>
         <label htmlFor="producto-stockMinimo">Stock mínimo</label>

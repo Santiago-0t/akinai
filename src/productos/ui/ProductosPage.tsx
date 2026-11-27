@@ -5,6 +5,9 @@ import { Dialog } from "../../components/Dialog.tsx";
 import { stagger } from "../../components/motion.ts";
 import page from "../../components/page.module.css";
 import primitives from "../../components/primitives.module.css";
+import type { InventarioService } from "../../inventario/application/inventarioService.ts";
+import { inventarioService } from "../../inventario/composition.ts";
+import { InventarioPanel } from "../../inventario/ui/InventarioPanel.tsx";
 import { useCrud } from "../../shared/useCrud.ts";
 import {
   categoriasDe,
@@ -28,8 +31,13 @@ function describeInventario(total: number, stockBajo: number): string {
   return `${productos} en el catálogo; ${stockBajo} por reponer.`;
 }
 
-export function ProductosPage({ service = productoService }: { service?: ProductoService }) {
-  const { items: productos, loading, create, update, remove } = useCrud(service);
+type ProductosPageProps = { service?: ProductoService; inventario?: InventarioService };
+
+export function ProductosPage({ service = productoService, inventario = inventarioService }: ProductosPageProps) {
+  const { items: productos, loading, create, update, remove, refresh } = useCrud(service);
+  // Kept by id so the panel shows the fresh product after each movement.
+  const [inventarioId, setInventarioId] = useState<string | null>(null);
+  const enInventario = productos.find((p) => p.id === inventarioId);
   const [query, setQuery] = useState("");
   const [soloStockBajo, setSoloStockBajo] = useState(false);
   const [editing, setEditing] = useState<Editing>(null);
@@ -144,6 +152,7 @@ export function ProductosPage({ service = productoService }: { service?: Product
             {visible.length > 0 ? (
               <ProductoTable
                 productos={visible}
+                onInventario={(producto) => setInventarioId(producto.id)}
                 onEdit={(producto) => setEditing({ mode: "edit", producto })}
                 onDelete={setDeleting}
               />
@@ -170,8 +179,25 @@ export function ProductosPage({ service = productoService }: { service?: Product
             }
             categorias={categorias}
             submitLabel={editing.mode === "edit" ? "Guardar cambios" : "Registrar producto"}
+            stockEditable={editing.mode === "create"}
             onSubmit={handleSubmit}
             onCancel={() => setEditing(null)}
+          />
+        )}
+      </Dialog>
+
+      <Dialog
+        open={enInventario !== undefined}
+        title={enInventario ? `Inventario · ${enInventario.nombre}` : "Inventario"}
+        onClose={() => setInventarioId(null)}
+        wide
+      >
+        {enInventario && (
+          <InventarioPanel
+            producto={enInventario}
+            service={inventario}
+            onChange={refresh}
+            onClose={() => setInventarioId(null)}
           />
         )}
       </Dialog>

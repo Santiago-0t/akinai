@@ -56,6 +56,13 @@
   color: color-mix(in srgb, var(--fg-muted) 70%, transparent);
 }
 
+/* Shown, not edited (e.g. stock while editing a product). */
+.input[readonly] {
+  background: var(--surface-sunken);
+  color: var(--fg-muted);
+  cursor: default;
+}
+
 .input[aria-invalid="true"] {
   border-color: var(--red);
 }

@@ -3,6 +3,7 @@ import { LocalStorageClienteRepository } from "../../clientes/infrastructure/loc
 import type { Cliente } from "../../clientes/domain/cliente.ts";
 import type { Producto } from "../../productos/domain/producto.ts";
 import { LocalStorageProductoRepository } from "../../productos/infrastructure/localStorageProductoRepository.ts";
+import { LocalStorageMovimientoRepository } from "../../inventario/infrastructure/localStorageMovimientoRepository.ts";
 import { LocalStorageVentaRepository } from "../infrastructure/localStorageVentaRepository.ts";
 import {
   createVentaService,
@@ -63,7 +64,12 @@ beforeEach(async () => {
   let nextId = 0;
   clock = new Date("2026-11-26T15:30:00.000Z");
   service = createVentaService(
-    { ventas: new LocalStorageVentaRepository(storage), productos, clientes },
+    {
+      ventas: new LocalStorageVentaRepository(storage),
+      productos,
+      clientes,
+      movimientos: new LocalStorageMovimientoRepository(storage),
+    },
     () => `v${++nextId}`,
     () => clock,
   );
@@ -273,8 +279,40 @@ describe("ventaService.registrar", () => {
       ventas: new LocalStorageVentaRepository(storage),
       productos: new LocalStorageProductoRepository(storage),
       clientes: new LocalStorageClienteRepository(storage),
+      movimientos: new LocalStorageMovimientoRepository(storage),
     });
     expect((await reopened.list()).map((v) => v.numero)).toEqual([1]);
+  });
+});
+
+describe("ventaService inventory movements", () => {
+  const movimientos = async () => new LocalStorageMovimientoRepository(storage).findAll();
+
+  it("records one sale movement per line, with the sale number", async () => {
+    await service.registrar({ clienteId: null, lineas: [{ productoId: "p1", cantidad: 2 }, { productoId: "p2", cantidad: 3 }], notas: "" });
+
+    expect((await movimientos()).map((m) => [m.productoId, m.tipo, m.cantidad, m.stockNuevo, m.ventaNumero])).toEqual([
+      ["p1", "venta", -2, 38, 1],
+      ["p2", "venta", -3, 0, 1],
+    ]);
+  });
+
+  it("records no movement for a rejected sale", async () => {
+    await service.registrar({ clienteId: null, lineas: [{ productoId: "p2", cantidad: 9 }], notas: "" });
+
+    expect(await movimientos()).toEqual([]);
+  });
+
+  it("records the stock returned by a cancellation", async () => {
+    const registered = await service.registrar({ clienteId: null, lineas: [{ productoId: "p1", cantidad: 2 }], notas: "" });
+    if (!registered.ok) throw new Error("sale not registered");
+
+    await service.anular(registered.venta.id);
+
+    expect((await movimientos()).map((m) => [m.tipo, m.cantidad, m.stockNuevo, m.ventaNumero])).toEqual([
+      ["venta", -2, 38, 1],
+      ["anulacion", 2, 40, 1],
+    ]);
   });
 });
 
