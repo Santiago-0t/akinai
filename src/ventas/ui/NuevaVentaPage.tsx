@@ -1,17 +1,11 @@
-import {
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type FormEvent,
-  type KeyboardEvent,
-} from "react";
-import { Link, useBlocker, useNavigate } from "react-router";
+import { useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { Link, useNavigate } from "react-router";
 import { clienteService } from "../../clientes/composition.ts";
 import { buttonClass } from "../../components/button.ts";
 import { cx } from "../../components/cx.ts";
-import { Dialog } from "../../components/Dialog.tsx";
+import styles from "../../components/caja.module.css";
+import { LeaveDialog, useLeaveGuard } from "../../components/LeaveGuard.tsx";
+import { useCajaHeight } from "../../components/useCajaHeight.ts";
 import form from "../../components/form.module.css";
 import { NumberStepper } from "../../components/NumberStepper.tsx";
 import page from "../../components/page.module.css";
@@ -26,7 +20,6 @@ import { formatNumber, formatPesos } from "../../shared/format.ts";
 import type { VentaService } from "../application/ventaService.ts";
 import { ventaService } from "../composition.ts";
 import { CONSUMIDOR_FINAL, NOTAS_MAX } from "../domain/venta.ts";
-import styles from "./NuevaVentaPage.module.css";
 import { Totales } from "./Totales.tsx";
 import { useVentaDraft } from "./useVentaDraft.ts";
 import { useVentas } from "./useVentas.ts";
@@ -49,25 +42,8 @@ export function NuevaVentaPage({ service = ventaService }: { service?: VentaServ
   const [ticketAbierto, setTicketAbierto] = useState(false);
   const pagina = useRef<HTMLDivElement>(null);
   const totalAnimado = useCountUp(draft.totales.total, 450);
-  // Set just before leaving after a successful sale, so that navigation is not blocked.
-  const registrada = useRef(false);
-  const conProductos = draft.lineas.length > 0;
-
-  // Leaving the page (a link, Cancelar, Back) with products in the ticket asks first.
-  const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      conProductos && !registrada.current && currentLocation.pathname !== nextLocation.pathname,
-  );
-
-  // Reloading or closing the tab with products in the ticket gets the browser's own warning.
-  useEffect(() => {
-    if (!conProductos) {
-      return;
-    }
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    addEventListener("beforeunload", warn);
-    return () => removeEventListener("beforeunload", warn);
-  }, [conProductos]);
+  // Leaving with products in the ticket asks first; registering the sale does not.
+  const guard = useLeaveGuard(draft.lineas.length > 0);
 
   const visibles = useMemo(
     () => filterProductos(productos, { query, soloStockBajo: false }),
@@ -76,20 +52,7 @@ export function NuevaVentaPage({ service = ventaService }: { service?: VentaServ
   const unidades = draft.lineas.reduce((sum, linea) => sum + draft.cantidadEn(linea.productoId), 0);
   const sinStock = (id: string, stock: number) => draft.cantidadEn(id) >= stock;
 
-  // The page fills the window below wherever it starts (header + main padding).
-  useLayoutEffect(() => {
-    const element = pagina.current;
-    if (!element) {
-      return;
-    }
-    const measure = () => {
-      const top = element.getBoundingClientRect().top + window.scrollY;
-      element.style.setProperty("--caja-top", `${Math.round(top)}px`);
-    };
-    measure();
-    addEventListener("resize", measure);
-    return () => removeEventListener("resize", measure);
-  }, [loading]);
+  useCajaHeight(pagina, loading);
 
   // Enter in the search adds the first product that can still be sold, then clears it.
   const onSearchKey = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -115,7 +78,7 @@ export function NuevaVentaPage({ service = ventaService }: { service?: VentaServ
       return;
     }
     const notice = `Se registró la venta #${result.venta.numero} por ${formatPesos(result.venta.total)}.`;
-    registrada.current = true;
+    guard.allow();
     void navigate("/ventas", { state: { notice } satisfies VentasLocationState });
   };
 
@@ -397,32 +360,16 @@ export function NuevaVentaPage({ service = ventaService }: { service?: VentaServ
         </form>
       </div>
 
-      <Dialog
-        open={blocker.state === "blocked"}
+      <LeaveDialog
+        blocker={guard.blocker}
         title="¿Descartar el ticket?"
-        onClose={() => blocker.reset?.()}
+        stayLabel="Seguir vendiendo"
+        leaveLabel="Salir y descartar"
       >
-        <div className={styles.confirmar}>
-          <p>
-            El ticket tiene{" "}
-            <strong>{draft.lineas.length === 1 ? "1 producto" : `${draft.lineas.length} productos`}</strong>{" "}
-            por {formatPesos(draft.totales.total)}. Si sale ahora, la venta no se registra y el ticket se
-            pierde.
-          </p>
-          <div className={primitives.actions}>
-            <button type="button" className={buttonClass()} autoFocus onClick={() => blocker.reset?.()}>
-              Seguir vendiendo
-            </button>
-            <button
-              type="button"
-              className={buttonClass({ variant: "dangerSolid" })}
-              onClick={() => blocker.proceed?.()}
-            >
-              Salir y descartar
-            </button>
-          </div>
-        </div>
-      </Dialog>
+        El ticket tiene{" "}
+        <strong>{draft.lineas.length === 1 ? "1 producto" : `${draft.lineas.length} productos`}</strong> por{" "}
+        {formatPesos(draft.totales.total)}. Si sale ahora, la venta no se registra y el ticket se pierde.
+      </LeaveDialog>
     </div>
   );
 }
