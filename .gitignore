@@ -5,3 +5,6 @@ dist/
 .env.*
 !.env.example
 .atl/
+
+# Local ODD task tracking
+odd/
