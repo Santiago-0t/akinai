@@ -4,6 +4,7 @@ import { configDefaults, defineConfig } from 'vitest/config'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-  // Playwright's browser tests live in e2e/ and run with `npm run test:e2e`.
-  test: { exclude: [...configDefaults.exclude, 'e2e/**'] },
+  // Browser tests (e2e/, `npm run test:e2e`) and database tests (supabase/tests/,
+  // `npm run test:db`, they need the local stack) run apart from the unit tests.
+  test: { exclude: [...configDefaults.exclude, 'e2e/**', 'supabase/**'] },
 })

@@ -131,6 +131,22 @@ Levantan su propio servidor de desarrollo en el puerto 5199. Usan el Brave del s
 `/usr/bin/brave`; otro navegador se indica con `PW_CHROMIUM_PATH`, y en CI basta `npx playwright install chromium`.
 Para probar un despliegue sin servidor de desarrollo: `E2E_BASE_URL=http://localhost:8088 npm run test:e2e`.
 
+### Base de datos (Supabase local)
+
+Las cuentas de usuario y sus datos viven en Supabase (PostgreSQL). Para desarrollar y probar se usa un Supabase
+local sobre Docker, sin cuenta en la nube:
+
+```bash
+npm run db:start   # levanta Supabase local (la primera vez descarga sus imágenes)
+npm run db:reset   # recrea la base local aplicando supabase/migrations
+npm run test:db    # pruebas de seguridad por fila (RLS) con dos usuarios reales
+npm run db:stop
+```
+
+El esquema está en `supabase/migrations/`. Cada fila lleva el `user_id` de su dueño (lo completa la base) y la
+seguridad por fila (RLS) deja que cada usuario lea y cambie solo lo suyo: las ventas y las compras no se borran (se
+anulan), los movimientos de inventario no se modifican ni se borran y un visitante sin sesión no tiene permisos.
+
 ### Con Docker
 
 ```bash
