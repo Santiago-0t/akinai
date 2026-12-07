@@ -148,7 +148,8 @@ export function PasosCarrusel({ pasos }: { pasos: readonly Paso[] }) {
       onKeyDown={onKeyDown}
       onPointerEnter={(e) => e.pointerType === "mouse" && setEncima(true)}
       onPointerLeave={() => setEncima(false)}
-      onFocus={() => setEnfocado(true)}
+      // Keyboard focus pauses it; a mouse click on a control (Play included) does not.
+      onFocus={(e) => setEnfocado(e.target.matches(":focus-visible"))}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setEnfocado(false)}
     >
       <div
