@@ -1,0 +1,11 @@
+services:
+  akinai:
+    build:
+      context: .
+      args:
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-}
+        VITE_SUPABASE_PUBLISHABLE_KEY: ${VITE_SUPABASE_PUBLISHABLE_KEY:-}
+    container_name: akinai
+    ports:
+      - "8088:80"
+    restart: unless-stopped

@@ -123,6 +123,17 @@ npm run build      # chequeo de tipos + build de producción
 npm test           # tests (Vitest)
 ```
 
+### Con Docker
+
+```bash
+docker compose up -d --build   # http://localhost:8088
+docker compose down
+```
+
+El `Dockerfile` compila la app con Node y la sirve con nginx (`nginx.conf`), que devuelve `index.html` para las
+rutas del cliente (`/ventas/nueva`, `/dashboard`…) y guarda en caché un año los archivos de `assets/`, que llevan
+un hash en el nombre.
+
 ## Autor
 
 Santiago Otalvaro · [santiago-0t.github.io](https://santiago-0t.github.io/)
