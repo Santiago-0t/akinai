@@ -185,13 +185,18 @@ test.describe("Cuentas", () => {
 
   test.describe("pasar los datos del modo demo", () => {
     const dialogo = (page: Page) => page.getByRole("dialog", { name: "¿Pasar los datos del modo demo?" });
+    const despues = (page: Page) => page.getByRole("dialog", { name: "Datos pasados a su cuenta" });
 
     test("a new account is offered the demo data and gets it", async ({ page, seed, stored }) => {
       await seed({ productos: [producto({ nombre: "Del demo" })], clientes: [cliente()] });
       await registrar(page, nuevoCorreo());
       await expect(dialogo(page)).toContainText("1 producto y 1 cliente");
       await dialogo(page).getByRole("button", { name: "Pasar a mi cuenta" }).click();
-      await expect(page.getByText("Se pasaron 1 producto y 1 cliente a su cuenta.")).toBeVisible();
+      // Second step: keep or delete the browser's copy. Keeping it here.
+      await expect(despues(page)).toContainText("Se pasaron 1 producto y 1 cliente a su cuenta.");
+      await despues(page).getByRole("button", { name: "Conservar la copia" }).click();
+      // The notice (role status), not the closing dialog that still shows the text while it animates out.
+      await expect(page.getByRole("status").filter({ hasText: "Se pasaron 1 producto y 1 cliente a su cuenta." })).toBeVisible();
 
       await page.goto("/productos");
       await expect(page.locator("main tbody tr")).toHaveText([/Del demo/]);
@@ -201,6 +206,23 @@ test.describe("Cuentas", () => {
       await page.reload();
       await expect(page.locator("main tbody tr")).toHaveText([/Del demo/]);
       await expect(dialogo(page)).toHaveCount(0);
+    });
+
+    test("after importing, the browser's demo copy can be deleted for the next person", async ({ page, seed, stored }) => {
+      await seed({ productos: [producto({ nombre: "Del demo" })] });
+      await registrar(page, nuevoCorreo());
+      await dialogo(page).getByRole("button", { name: "Pasar a mi cuenta" }).click();
+      await despues(page).getByRole("button", { name: "Borrar del navegador" }).click();
+      await expect(
+        page.getByRole("status").filter({ hasText: "Se pasó 1 producto a su cuenta y se borró la copia de este navegador." }),
+      ).toBeVisible();
+      expect(await stored("productos")).toEqual([]);
+
+      await page.goto("/productos");
+      await expect(page.locator("main tbody tr")).toHaveText([/Del demo/]);
+      // Signed out, this browser's demo mode is empty: nothing left for the next person.
+      await salir(page);
+      await expect(page.getByText("Aún no hay productos")).toBeVisible();
     });
 
     test("'Ahora no' is remembered", async ({ page, seed }) => {

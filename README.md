@@ -142,8 +142,9 @@ páginas los servicios del navegador o los de Supabase. La contraseña exige al 
 cuenta, para no revelar qué correos están registrados.
 
 Al entrar a una cuenta **vacía** con datos del modo demo en el navegador, akinai ofrece pasarlos a la cuenta
-(`src/app/importar.ts`). La copia del navegador no se borra, cortar y repetir no duplica nada (los registros se
-escriben por id y los movimientos solo si faltan) y elegir «Ahora no» se recuerda en ese navegador.
+(`src/app/importar.ts`). Cortar y repetir no duplica nada (los registros se escriben por id y los movimientos solo si
+faltan) y elegir «Ahora no» se recuerda en ese navegador. Al terminar, ofrece borrar la copia del modo demo del
+navegador, para que quien lo use después (un computador compartido) no la encuentre; también se puede conservar.
 
 La app lee `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` (ver `.env.example`); sin ellas solo ofrece el modo
 demo. La clave publicable puede ir en el frontend: la protección real es la seguridad por fila de la base de datos.

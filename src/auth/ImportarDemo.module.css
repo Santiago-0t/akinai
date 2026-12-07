@@ -3,6 +3,13 @@
   gap: 1rem;
 }
 
+.exito {
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--green) 12%, transparent);
+  color: var(--fg);
+}
+
 .hecho {
   width: min(100% - 2rem, 72rem);
   margin: 1rem auto 0;

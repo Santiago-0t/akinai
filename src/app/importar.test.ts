@@ -1,14 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { contarDatos, importarDatos } from "./importar.ts";
+import { borrarDatosDemo, contarDatos, importarDatos } from "./importar.ts";
 import { createServicios, repositoriosLocales } from "./servicios.ts";
 
-class MemoryStorage implements Pick<Storage, "getItem" | "setItem"> {
+class MemoryStorage implements Pick<Storage, "getItem" | "setItem" | "removeItem"> {
   readonly data = new Map<string, string>();
   getItem(key: string) {
     return this.data.get(key) ?? null;
   }
   setItem(key: string, value: string) {
     this.data.set(key, value);
+  }
+  removeItem(key: string) {
+    this.data.delete(key);
   }
 }
 
@@ -60,5 +63,23 @@ describe("importarDatos", () => {
     const antes = await contarDatos(origen);
     await importarDatos(origen, repositoriosLocales(new MemoryStorage()));
     expect(await contarDatos(origen)).toEqual(antes);
+  });
+});
+
+describe("borrarDatosDemo", () => {
+  it("empties every demo collection of the browser and nothing else", async () => {
+    const storage = new MemoryStorage();
+    storage.setItem("akinai.theme", "dark");
+    const repos = repositoriosLocales(storage);
+    const servicios = createServicios(repos);
+    await servicios.clientes.create({ nombre: "Café", tipoDocumento: "CC", numeroDocumento: "1020", email: "", telefono: "", ciudad: "", notas: "" });
+    await servicios.productos.create({
+      codigo: "A", nombre: "A", categoria: "", unidad: "und", precio: "100", stock: "1", stockMinimo: "", descripcion: "", tarifaIva: 19,
+    });
+
+    borrarDatosDemo(storage);
+
+    expect((await contarDatos(repositoriosLocales(storage))).total).toBe(0);
+    expect(storage.getItem("akinai.theme")).toBe("dark");
   });
 });

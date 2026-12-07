@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { contarDatos, importarDatos, type Conteo } from "../app/importar.ts";
+import { borrarDatosDemo, contarDatos, importarDatos, type Conteo } from "../app/importar.ts";
 import { repositoriosSupabase } from "../app/repositoriosSupabase.ts";
 import { repositoriosLocales } from "../app/servicios.ts";
 import { buttonClass } from "../components/button.ts";
@@ -26,6 +26,13 @@ function resumir(conteo: Conteo): string {
     ([c, uno, varios]) => `${formatNumber(conteo[c])} ${conteo[c] === 1 ? uno : varios}`,
   );
   return partes.length <= 1 ? (partes[0] ?? "") : `${partes.slice(0, -1).join(", ")} y ${partes.at(-1)}`;
+}
+
+/** "Se pasó 1 producto" / "Se pasaron 3 productos y 1 cliente". */
+function sePasaron(conteo: Conteo): string {
+  const conDatos = ETIQUETAS.filter(([c]) => conteo[c] > 0);
+  const singular = conDatos.length === 1 && conteo[conDatos[0][0]] === 1;
+  return `${singular ? "Se pasó" : "Se pasaron"} ${resumir(conteo)} a su cuenta`;
 }
 
 const clave = (userId: string) => `akinai.importacion.${userId}`;
@@ -57,9 +64,12 @@ export function ImportarDemo() {
   const [importando, setImportando] = useState(false);
   const [error, setError] = useState("");
   const [hecho, setHecho] = useState("");
+  // After a successful import: offer to delete the browser's copy (shared computers).
+  const [importado, setImportado] = useState<Conteo | null>(null);
 
   useEffect(() => {
     setConteo(null);
+    setImportado(null);
     setHecho("");
     if (!userId || !supabase || leer(userId)) {
       return;
@@ -93,13 +103,30 @@ export function ImportarDemo() {
       const resultado = await importarDatos(repositoriosLocales(), repositoriosSupabase(supabase!));
       recordar(userId, "hecha");
       setConteo(null);
-      setHecho(sentence(`Se pasaron ${resumir(resultado)} a su cuenta`));
+      setImportado(resultado);
       recargarDatos();
     } catch {
       setError("No se pudo pasar todo. Inténtelo de nuevo: lo que ya pasó no se duplica.");
     } finally {
       setImportando(false);
     }
+  };
+
+  const terminar = (borrar: boolean) => {
+    if (!importado) {
+      return;
+    }
+    if (borrar) {
+      try {
+        borrarDatosDemo();
+      } catch {
+        // Storage unavailable: the copy simply stays.
+      }
+    }
+    setHecho(
+      borrar ? `${sePasaron(importado)} y se borró la copia de este navegador.` : sentence(sePasaron(importado)),
+    );
+    setImportado(null);
   };
 
   const ahoraNo = () => {
@@ -133,6 +160,25 @@ export function ImportarDemo() {
                 disabled={importando}
               >
                 {importando ? "Pasando los datos…" : "Pasar a mi cuenta"}
+              </button>
+            </div>
+          </div>
+        )}
+      </Dialog>
+      <Dialog open={importado !== null} title="Datos pasados a su cuenta" onClose={() => terminar(false)}>
+        {importado && (
+          <div className={styles.contenido}>
+            <p className={styles.exito}>{sentence(sePasaron(importado))}</p>
+            <p>
+              ¿Borrar la copia del modo demo de este navegador? Así, quien use después este navegador no la verá. Sus
+              datos siguen en su cuenta.
+            </p>
+            <div className={primitives.actions}>
+              <button type="button" className={buttonClass()} onClick={() => terminar(false)}>
+                Conservar la copia
+              </button>
+              <button type="button" className={buttonClass({ variant: "primary" })} autoFocus onClick={() => terminar(true)}>
+                Borrar del navegador
               </button>
             </div>
           </div>

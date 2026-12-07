@@ -36,3 +36,23 @@ export async function importarDatos(origen: Repositorios, destino: Repositorios)
   }
   return contarDatos(origen);
 }
+
+/** localStorage keys of the demo collections (see each module's LocalStorage repository). */
+const CLAVES_DEMO = [
+  "akinai.clientes",
+  "akinai.proveedores",
+  "akinai.productos",
+  "akinai.compras",
+  "akinai.ventas",
+  "akinai.movimientos",
+] as const;
+
+/**
+ * Empties the demo data of this browser, after it was brought into an account, so the
+ * next person using the browser does not find it. Settings such as the theme stay.
+ */
+export function borrarDatosDemo(storage: Pick<Storage, "removeItem"> = localStorage): void {
+  for (const clave of CLAVES_DEMO) {
+    storage.removeItem(clave);
+  }
+}
