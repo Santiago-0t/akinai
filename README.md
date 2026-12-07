@@ -141,6 +141,10 @@ páginas los servicios del navegador o los de Supabase. La contraseña exige al 
 (la misma regla en el formulario y en `supabase/config.jsonc`), y la recuperación responde igual exista o no la
 cuenta, para no revelar qué correos están registrados.
 
+Al entrar a una cuenta **vacía** con datos del modo demo en el navegador, akinai ofrece pasarlos a la cuenta
+(`src/app/importar.ts`). La copia del navegador no se borra, cortar y repetir no duplica nada (los registros se
+escriben por id y los movimientos solo si faltan) y elegir «Ahora no» se recuerda en ese navegador.
+
 La app lee `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` (ver `.env.example`); sin ellas solo ofrece el modo
 demo. La clave publicable puede ir en el frontend: la protección real es la seguridad por fila de la base de datos.
 Para desarrollar, `npm run db:env` escribe ambas en `.env.local` a partir del Supabase local, y las pruebas de

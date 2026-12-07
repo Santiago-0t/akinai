@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { createServicios } from "../../src/app/servicios.ts";
+import { contarDatos, importarDatos } from "../../src/app/importar.ts";
+import { createServicios, repositoriosLocales } from "../../src/app/servicios.ts";
 import { repositoriosSupabase } from "../../src/app/repositoriosSupabase.ts";
 import { localStack, nuevoUsuario } from "./local.ts";
 
@@ -94,6 +95,28 @@ describe("Supabase repositories behind the app's services", () => {
     await deA.productos.create(productoInput({ codigo: `PRIV-${crypto.randomUUID().slice(0, 6)}` }));
     expect((await deA.productos.list()).length).toBeGreaterThan(0);
     expect(await deB.productos.list()).toEqual([]);
+  });
+
+  it("imports the demo data into an empty account, and a retry duplicates nothing", async () => {
+    const memoria = new Map<string, string>();
+    const demo = repositoriosLocales({ getItem: (k) => memoria.get(k) ?? null, setItem: (k, v) => void memoria.set(k, v) });
+    const enDemo = createServicios(demo);
+    const creado = await enDemo.productos.create(productoInput({ codigo: "DEMO-1" }));
+    if (!creado.ok) throw new Error("setup");
+    for (let i = 0; i < 3; i++) {
+      await enDemo.ventas.registrar({ clienteId: null, lineas: [{ productoId: creado.producto.id, cantidad: 1 }], notas: "" });
+    }
+    const stack = localStack();
+    const c = await nuevoUsuario(stack, "importa");
+    const cuenta = repositoriosSupabase(c.client);
+
+    await importarDatos(demo, cuenta);
+    await importarDatos(demo, cuenta); // as if the first run had been cut short
+
+    expect(await contarDatos(cuenta)).toEqual(await contarDatos(demo));
+    const servicios = createServicios(cuenta);
+    expect((await servicios.productos.list())[0]).toMatchObject({ codigo: "DEMO-1", stock: 7 });
+    expect((await servicios.inventario.historial(creado.producto.id)).length).toBe(4);
   });
 
   it("reads more than the API's 1000-row page", async () => {

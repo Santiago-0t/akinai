@@ -2,6 +2,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 /** PostgREST returns at most this many rows per request (Supabase's default max-rows). */
 const PAGINA = 1000;
+/** Records sent per request when saving many at once. */
+const LOTE = 500;
 
 const aSnake = (key: string) => key.replace(/[A-Z]/g, (letra) => `_${letra.toLowerCase()}`);
 const aCamel = (key: string) => key.replace(/_([a-z])/g, (_, letra: string) => letra.toUpperCase());
@@ -63,6 +65,22 @@ export class SupabaseRepository<T extends { id: string }> {
       : await this.client.from(this.tabla).upsert(fila, { onConflict: "user_id,id" });
     if (error) {
       throw new Error(`No se pudo guardar en ${this.tabla}: ${error.message}`);
+    }
+  }
+
+  /**
+   * Saves many records in batches, by id: running it again changes nothing. Append-only
+   * collections skip records that already exist (ON CONFLICT DO NOTHING needs no UPDATE).
+   */
+  async saveAll(registros: T[]): Promise<void> {
+    for (let desde = 0; desde < registros.length; desde += LOTE) {
+      const filas = registros.slice(desde, desde + LOTE).map((registro) => this.aFila(registro));
+      const { error } = await this.client
+        .from(this.tabla)
+        .upsert(filas, { onConflict: "user_id,id", ignoreDuplicates: this.soloAlta });
+      if (error) {
+        throw new Error(`No se pudo guardar en ${this.tabla}: ${error.message}`);
+      }
     }
   }
 

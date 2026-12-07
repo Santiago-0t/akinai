@@ -5,6 +5,7 @@ import { MODULES } from "../modules.ts";
 import styles from "./AppShell.module.css";
 import { AvisoDemo } from "../auth/AvisoDemo.tsx";
 import { CuentaMenu } from "../auth/CuentaMenu.tsx";
+import { ImportarDemo } from "../auth/ImportarDemo.tsx";
 import { Footer } from "./Footer.tsx";
 import { ThemeToggle } from "./ThemeToggle.tsx";
 import { MobileNav } from "./MobileNav.tsx";
@@ -70,6 +71,7 @@ export function AppShell() {
       </header>
 
       {pathname !== "/" && <AvisoDemo />}
+      <ImportarDemo />
 
       {/* Persistent boundary: React animates the outlet on every navigation. */}
       <ViewTransition default="page">

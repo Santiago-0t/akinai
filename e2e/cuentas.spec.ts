@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, producto, test } from "./fixtures.ts";
+import { cliente, expect, producto, test } from "./fixtures.ts";
 
 /**
  * Account flows against the local Supabase (`npm run db:start` + `npm run db:env`).
@@ -63,6 +63,8 @@ test.describe("Cuentas", () => {
     await registrar(page, email);
     await expect(header(page)).toContainText(email);
     await expect(header(page)).not.toContainText("Modo demo");
+    // This test keeps demo and account apart: decline bringing the demo data along.
+    await page.getByRole("dialog", { name: "¿Pasar los datos del modo demo?" }).getByRole("button", { name: "Ahora no" }).click();
 
     // A new account starts empty: the demo product is not there.
     await page.goto("/productos");
@@ -165,5 +167,50 @@ test.describe("Cuentas", () => {
     await page.getByLabel("Correo", { exact: true }).fill(nuevoCorreo());
     await page.getByRole("button", { name: "Enviar enlace" }).click();
     await expect(page.getByRole("status")).toContainText("Si existe una cuenta con");
+  });
+
+  test.describe("pasar los datos del modo demo", () => {
+    const dialogo = (page: Page) => page.getByRole("dialog", { name: "¿Pasar los datos del modo demo?" });
+
+    test("a new account is offered the demo data and gets it", async ({ page, seed, stored }) => {
+      await seed({ productos: [producto({ nombre: "Del demo" })], clientes: [cliente()] });
+      await registrar(page, nuevoCorreo());
+      await expect(dialogo(page)).toContainText("1 producto y 1 cliente");
+      await dialogo(page).getByRole("button", { name: "Pasar a mi cuenta" }).click();
+      await expect(page.getByText("Se pasaron 1 producto y 1 cliente a su cuenta.")).toBeVisible();
+
+      await page.goto("/productos");
+      await expect(page.locator("main tbody tr")).toHaveText([/Del demo/]);
+      // The browser's demo copy stays.
+      expect((await stored("productos")).length).toBe(1);
+      // Already imported: not offered again.
+      await page.reload();
+      await expect(page.locator("main tbody tr")).toHaveText([/Del demo/]);
+      await expect(dialogo(page)).toHaveCount(0);
+    });
+
+    test("'Ahora no' is remembered", async ({ page, seed }) => {
+      await seed({ productos: [producto()] });
+      await registrar(page, nuevoCorreo());
+      await dialogo(page).getByRole("button", { name: "Ahora no" }).click();
+      await expect(dialogo(page)).toHaveCount(0);
+      await page.reload();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dashboard");
+      await expect(dialogo(page)).toHaveCount(0);
+    });
+
+    test("an account that already has data is not offered anything", async ({ page, seed }) => {
+      const email = nuevoCorreo();
+      await registrar(page, email);
+      await crearProducto(page, "Ya existe");
+      await salir(page);
+      await seed({ productos: [producto({ nombre: "Del demo" })] });
+      await page.reload();
+      await entrar(page, email);
+      await expect(header(page)).toContainText(email);
+      await page.goto("/productos");
+      await expect(page.locator("main tbody tr")).toHaveText([/Ya existe/]);
+      await expect(dialogo(page)).toHaveCount(0);
+    });
   });
 });

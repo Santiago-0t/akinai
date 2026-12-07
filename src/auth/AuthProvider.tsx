@@ -27,6 +27,8 @@ type Auth = {
   salir: () => Promise<void>;
   recuperar: (email: string) => Promise<Resultado>;
   cambiarClave: (password: string) => Promise<Resultado>;
+  /** Makes every page read its data again (after importing the demo data, for example). */
+  recargarDatos: () => void;
 };
 
 const AuthContext = createContext<Auth | null>(null);
@@ -48,6 +50,8 @@ function estadoDe(session: Session | null): Estado {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [estado, setEstado] = useState<Estado>(supabase ? { tipo: "cargando" } : { tipo: "demo" });
   const [recuperando, setRecuperando] = useState(false);
+  // Bumped to hand the pages new service objects, so they load their data again.
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     if (!supabase) {
@@ -65,9 +69,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const userId = estado.tipo === "cuenta" ? estado.userId : null;
   const servicios: Servicios = useMemo(
-    () => (userId && supabase ? createServicios(repositoriosSupabase(supabase)) : serviciosDemo),
-    [userId],
+    () => (userId && supabase ? createServicios(repositoriosSupabase(supabase)) : { ...serviciosDemo }),
+    // version is read only to rebuild the services when recargarDatos asks for it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [userId, version],
   );
+  const recargarDatos = useCallback(() => setVersion((v) => v + 1), []);
 
   const registrar = useCallback<Auth["registrar"]>(async (email, password) => {
     if (!supabase) {
@@ -125,8 +132,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const auth = useMemo<Auth>(
-    () => ({ estado, disponible: supabase !== null, recuperando, registrar, entrar, salir, recuperar, cambiarClave }),
-    [estado, recuperando, registrar, entrar, salir, recuperar, cambiarClave],
+    () => ({
+      estado,
+      disponible: supabase !== null,
+      recuperando,
+      registrar,
+      entrar,
+      salir,
+      recuperar,
+      cambiarClave,
+      recargarDatos,
+    }),
+    [estado, recuperando, registrar, entrar, salir, recuperar, cambiarClave, recargarDatos],
   );
 
   return (
