@@ -1,0 +1,72 @@
+.medidor {
+  display: grid;
+  gap: 0.3rem;
+  --color: var(--line);
+}
+
+.medidor[data-nivel="1"] {
+  --color: var(--red);
+}
+
+.medidor[data-nivel="2"] {
+  --color: var(--yellow);
+}
+
+.medidor[data-nivel="3"] {
+  --color: var(--blue);
+}
+
+.medidor[data-nivel="4"] {
+  --color: var(--green);
+}
+
+.barras {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+/* Each segment fills from the left, one after another as the level rises. */
+.barra {
+  position: relative;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--surface-sunken);
+  overflow: hidden;
+}
+
+.barra::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition:
+    transform 320ms var(--ease-out),
+    background 320ms ease;
+}
+
+.barra[data-llena]::after {
+  transform: scaleX(1);
+}
+
+.barra:nth-child(2)::after {
+  transition-delay: 40ms;
+}
+
+.barra:nth-child(3)::after {
+  transition-delay: 80ms;
+}
+
+.barra:nth-child(4)::after {
+  transition-delay: 120ms;
+}
+
+.etiqueta {
+  min-height: 1.1em;
+  font-size: 0.78rem;
+  color: var(--color);
+  transition: color 320ms ease;
+}

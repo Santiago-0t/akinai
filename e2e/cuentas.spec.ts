@@ -99,6 +99,44 @@ test.describe("Cuentas", () => {
     await expect(page.getByText("Aún no hay productos")).toBeVisible();
   });
 
+  test("the strength meter follows the new password", async ({ page }) => {
+    await page.goto("/registro");
+    const clave = page.getByLabel("Contraseña", { exact: true });
+    for (const [valor, fuerza] of [["abc", "Débil"], ["akinai20", "Aceptable"], ["Akinai20", "Buena"], ["Akinai-2026!", "Fuerte"]]) {
+      await clave.fill(valor);
+      await expect(page.getByText(`Fuerza: ${fuerza}`)).toBeVisible();
+    }
+  });
+
+  test("success shows a ✓ before entering; a rejection shakes the card", async ({ page }) => {
+    const email = nuevoCorreo();
+    await page.goto("/registro");
+    await page.getByLabel("Correo", { exact: true }).fill(email);
+    await page.getByLabel("Contraseña", { exact: true }).fill(CLAVE);
+    await page.getByLabel("Repita la contraseña").fill(CLAVE);
+    await page.getByRole("button", { name: "Crear cuenta" }).click();
+    await expect(page.getByRole("button", { name: "¡Listo!" })).toBeVisible();
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await salir(page);
+
+    await entrar(page, email, "equivocada9");
+    await expect(page.getByRole("alert")).toBeVisible();
+    const sacudidas = await page.getByRole("main").evaluate((el) =>
+      el.getAnimations().filter((a) => (a.effect as KeyframeEffect).getKeyframes().some((k) => String(k.transform).includes("translateX"))).length,
+    );
+    expect(sacudidas).toBe(1);
+  });
+
+  test("with reduced motion nothing shakes and success moves on at once", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const email = nuevoCorreo();
+    await registrar(page, email);
+    await salir(page);
+    await entrar(page, email, "equivocada9");
+    await expect(page.getByRole("alert")).toBeVisible();
+    expect(await page.getByRole("main").evaluate((el) => el.getAnimations().length)).toBe(0);
+  });
+
   test("the forms check their fields before calling the server", async ({ page }) => {
     await page.goto("/registro");
     await page.getByLabel("Correo", { exact: true }).fill("no-es-correo");

@@ -1,10 +1,10 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
-import { buttonClass } from "../components/button.ts";
-import { cx } from "../components/cx.ts";
 import form from "../components/form.module.css";
 import styles from "./Auth.module.css";
-import { AuthLayout } from "./AuthLayout.tsx";
+import { AuthLayout, MORPH } from "./AuthLayout.tsx";
+import { BotonEnviar } from "./BotonEnviar.tsx";
+import { sacudir, useExito } from "./movimiento.ts";
 import { useAuth } from "./AuthProvider.tsx";
 import { CampoClave } from "./CampoClave.tsx";
 import { CampoCorreo } from "./CampoCorreo.tsx";
@@ -21,11 +21,13 @@ export function LoginPage() {
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<{ email?: string; password?: string; general?: string }>({});
   const [enviando, setEnviando] = useState(false);
+  const { exito, celebrar } = useExito();
+  const tarjeta = useRef<HTMLElement>(null);
 
   if (!disponible) {
     return <NoDisponible />;
   }
-  if (estado.tipo === "cuenta" && !enviando) {
+  if (estado.tipo === "cuenta" && !enviando && !exito) {
     return <Navigate to={desde} replace />;
   }
 
@@ -38,16 +40,17 @@ export function LoginPage() {
     }
     setEnviando(true);
     const result = await entrar(email, password);
-    setEnviando(false);
     if (result.ok) {
-      void navigate(desde, { replace: true });
+      celebrar(() => void navigate(desde, { replace: true }));
     } else {
       setErrors({ general: result.error });
+      sacudir(tarjeta.current);
     }
+    setEnviando(false);
   };
 
   return (
-    <AuthLayout titulo="Entrar" lead="Sus datos le esperan en su cuenta, en cualquier dispositivo.">
+    <AuthLayout titulo="Entrar" lead="Sus datos le esperan en su cuenta, en cualquier dispositivo." tarjetaRef={tarjeta}>
       <form className={styles.formulario} noValidate onSubmit={handleSubmit}>
         {errors.general && (
           <p className={form.alert} role="alert">
@@ -63,13 +66,11 @@ export function LoginPage() {
           onChange={(v) => { setPassword(v); setErrors({}); }}
           error={errors.password}
         />
-        <button type="submit" className={cx(buttonClass({ variant: "primary" }), styles.enviar)} disabled={enviando}>
-          {enviando ? "Entrando…" : "Entrar"}
-        </button>
+        <BotonEnviar texto="Entrar" textoEnviando="Entrando…" enviando={enviando} exito={exito} />
       </form>
       <div className={styles.enlaces}>
-        <Link to="/recuperar">¿Olvidó su contraseña?</Link>
-        <Link to="/registro">Crear cuenta</Link>
+        <Link to="/recuperar" state={MORPH}>¿Olvidó su contraseña?</Link>
+        <Link to="/registro" state={MORPH}>Crear cuenta</Link>
       </div>
     </AuthLayout>
   );

@@ -1,10 +1,10 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
-import { buttonClass } from "../components/button.ts";
-import { cx } from "../components/cx.ts";
 import form from "../components/form.module.css";
 import styles from "./Auth.module.css";
-import { AuthLayout } from "./AuthLayout.tsx";
+import { AuthLayout, MORPH } from "./AuthLayout.tsx";
+import { BotonEnviar } from "./BotonEnviar.tsx";
+import { sacudir } from "./movimiento.ts";
 import { useAuth } from "./AuthProvider.tsx";
 import { CampoCorreo } from "./CampoCorreo.tsx";
 import { validateEmail } from "./credenciales.ts";
@@ -16,6 +16,7 @@ export function RecuperarPage() {
   const [error, setError] = useState<{ email?: string; general?: string }>({});
   const [enviando, setEnviando] = useState(false);
   const [enviado, setEnviado] = useState(false);
+  const tarjeta = useRef<HTMLElement>(null);
 
   if (!disponible) {
     return <NoDisponible />;
@@ -35,11 +36,12 @@ export function RecuperarPage() {
       setEnviado(true);
     } else {
       setError({ general: result.error });
+      sacudir(tarjeta.current);
     }
   };
 
   return (
-    <AuthLayout titulo="Recuperar contraseña" lead="Le enviaremos un enlace para elegir una nueva.">
+    <AuthLayout titulo="Recuperar contraseña" lead="Le enviaremos un enlace para elegir una nueva." tarjetaRef={tarjeta}>
       {enviado ? (
         // The same message whether or not the email has an account: nothing to learn from it.
         <p className={styles.exito} role="status">
@@ -54,13 +56,11 @@ export function RecuperarPage() {
             </p>
           )}
           <CampoCorreo value={email} onChange={(v) => { setEmail(v); setError({}); }} error={error.email} />
-          <button type="submit" className={cx(buttonClass({ variant: "primary" }), styles.enviar)} disabled={enviando}>
-            {enviando ? "Enviando…" : "Enviar enlace"}
-          </button>
+          <BotonEnviar texto="Enviar enlace" textoEnviando="Enviando…" enviando={enviando} exito={false} />
         </form>
       )}
       <div className={styles.enlaces}>
-        <Link to="/login">Volver a entrar</Link>
+        <Link to="/login" state={MORPH}>Volver a entrar</Link>
       </div>
     </AuthLayout>
   );

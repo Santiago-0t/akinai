@@ -64,3 +64,26 @@ export function mensajeDeError(error: unknown): string {
   }
   return "No se pudo completar la operación. Inténtelo de nuevo.";
 }
+
+export type Fuerza = { nivel: 0 | 1 | 2 | 3 | 4; etiqueta: "" | "Débil" | "Aceptable" | "Buena" | "Fuerte" };
+
+/**
+ * How strong a new password looks, for the meter under the field: weak while it breaks
+ * the rule, acceptable when it meets it, and better with length, mixed case or symbols.
+ */
+export function fuerzaClave(password: string): Fuerza {
+  if (!password) {
+    return { nivel: 0, etiqueta: "" };
+  }
+  if (validatePassword(password)) {
+    return { nivel: 1, etiqueta: "Débil" };
+  }
+  const extras =
+    Number(password.length >= 11) +
+    Number(/[a-z]/.test(password) && /[A-Z]/.test(password)) +
+    Number(/[^A-Za-z0-9]/.test(password));
+  if (extras >= 2) {
+    return { nivel: 4, etiqueta: "Fuerte" };
+  }
+  return extras === 1 ? { nivel: 3, etiqueta: "Buena" } : { nivel: 2, etiqueta: "Aceptable" };
+}

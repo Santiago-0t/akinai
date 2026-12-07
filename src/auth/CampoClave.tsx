@@ -2,6 +2,7 @@ import { useState } from "react";
 import form from "../components/form.module.css";
 import primitives from "../components/primitives.module.css";
 import styles from "./CampoClave.module.css";
+import { MedidorClave } from "./MedidorClave.tsx";
 
 type CampoClaveProps = {
   id: string;
@@ -11,10 +12,12 @@ type CampoClaveProps = {
   error?: string;
   autoComplete: "current-password" | "new-password";
   hint?: string;
+  /** Shows the strength meter under a new password. */
+  medidor?: boolean;
 };
 
 /** Password field with a show/hide toggle and its error below. */
-export function CampoClave({ id, label, value, onChange, error, autoComplete, hint }: CampoClaveProps) {
+export function CampoClave({ id, label, value, onChange, error, autoComplete, hint, medidor }: CampoClaveProps) {
   const [visible, setVisible] = useState(false);
   const describedBy = [error && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(" ") || undefined;
   return (
@@ -42,6 +45,7 @@ export function CampoClave({ id, label, value, onChange, error, autoComplete, hi
           {visible ? "Ocultar" : "Ver"}
         </button>
       </div>
+      {medidor && <MedidorClave password={value} />}
       {hint && !error && (
         <p id={`${id}-hint`} className={form.hint}>
           {hint}

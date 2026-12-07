@@ -47,6 +47,33 @@
   animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
 }
 
+/* The account card morphs between Entrar, Crear cuenta and Recuperar (AuthLayout). */
+::view-transition-group(auth-card) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The old content leaves quickly and the new one enters just after: the two never overlap. */
+::view-transition-old(auth-card) {
+  animation: 140ms ease-in both auth-sale;
+}
+
+::view-transition-new(auth-card) {
+  animation: 260ms var(--ease-out) 120ms both auth-entra;
+}
+
+@keyframes auth-sale {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes auth-entra {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Every nav label (class set on its <ViewTransition> in AppShell), whatever modules exist. */
 ::view-transition-group(.nav-label) {
   z-index: 2;

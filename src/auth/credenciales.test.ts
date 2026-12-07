@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mensajeDeError, validateEmail, validatePassword, validateRegistro } from "./credenciales.ts";
+import { fuerzaClave, mensajeDeError, validateEmail, validatePassword, validateRegistro } from "./credenciales.ts";
 
 describe("validateEmail", () => {
   it("accepts a normal address", () => {
@@ -61,5 +61,29 @@ describe("mensajeDeError", () => {
     expect(mensajeDeError(new TypeError("Failed to fetch"))).toBe(
       "No hay conexión con el servidor. Revise su internet e inténtelo de nuevo.",
     );
+  });
+});
+
+describe("fuerzaClave", () => {
+  it("is empty without a password", () => {
+    expect(fuerzaClave("")).toEqual({ nivel: 0, etiqueta: "" });
+  });
+
+  it("is weak while the password breaks the rule", () => {
+    expect(fuerzaClave("abc")).toEqual({ nivel: 1, etiqueta: "Débil" });
+    expect(fuerzaClave("solamenteletras")).toEqual({ nivel: 1, etiqueta: "Débil" });
+  });
+
+  it("is acceptable when it just meets the rule", () => {
+    expect(fuerzaClave("akinai20")).toEqual({ nivel: 2, etiqueta: "Aceptable" });
+  });
+
+  it("is good with more length or variety", () => {
+    expect(fuerzaClave("akinai2026x")).toEqual({ nivel: 3, etiqueta: "Buena" });
+    expect(fuerzaClave("Akinai20")).toEqual({ nivel: 3, etiqueta: "Buena" });
+  });
+
+  it("is strong with length and variety together", () => {
+    expect(fuerzaClave("Akinai-2026!")).toEqual({ nivel: 4, etiqueta: "Fuerte" });
   });
 });

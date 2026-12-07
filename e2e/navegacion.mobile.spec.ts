@@ -15,7 +15,7 @@ test.describe("Teléfono", () => {
     await expect(menu).toBeHidden();
   });
 
-  for (const path of ["/", "/dashboard", "/clientes", "/productos", "/ventas", "/ventas/nueva", "/compras", "/compras/nueva"]) {
+  for (const path of ["/", "/dashboard", "/clientes", "/productos", "/ventas", "/ventas/nueva", "/compras", "/compras/nueva", "/login", "/registro", "/recuperar"]) {
     test(`no horizontal scroll on ${path}`, async ({ page }) => {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

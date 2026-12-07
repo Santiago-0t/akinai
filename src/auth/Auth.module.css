@@ -1,4 +1,6 @@
 .pagina {
+  position: relative;
+  overflow: hidden;
   display: grid;
   justify-items: center;
   align-content: center;
@@ -14,13 +16,37 @@
   color: var(--fg);
 }
 
-.marca span {
+/* The kanji is brushed in from left to right, like in the header. */
+@keyframes pincel {
+  from {
+    clip-path: inset(0 100% 0 0);
+    filter: blur(2px);
+  }
+  60% {
+    filter: blur(0);
+  }
+}
+
+.kanji {
+  display: inline-block;
   margin-right: 0.35rem;
   color: var(--accent);
 }
 
+.entrada .kanji {
+  animation: pincel 1000ms var(--ease-out) 100ms backwards;
+}
+
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+}
+
 .tarjeta {
   composes: card from "../components/primitives.module.css";
+  position: relative;
   display: grid;
   gap: 1rem;
   width: min(100%, 25rem);
@@ -75,4 +101,103 @@
 
 .demo:hover {
   color: var(--accent);
+}
+
+/* ---------- Entrance: the card's pieces appear one after another ---------- */
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Only when arriving from outside the account pages (see MORPH in AuthLayout). */
+.entrada .tarjeta {
+  animation: subir 560ms var(--ease-out) 120ms backwards;
+}
+
+.entrada .tarjeta > *,
+.entrada .formulario > * {
+  animation: aparecer 420ms var(--ease-out) backwards;
+}
+
+.entrada .tarjeta > :nth-child(1) { animation-delay: 220ms; }
+.entrada .tarjeta > :nth-child(2) { animation-delay: 280ms; }
+.entrada .tarjeta > :nth-child(3) { animation-delay: 320ms; }
+.entrada .tarjeta > :nth-child(4) { animation-delay: 560ms; }
+.entrada .formulario > :nth-child(1) { animation-delay: 360ms; }
+.entrada .formulario > :nth-child(2) { animation-delay: 420ms; }
+.entrada .formulario > :nth-child(3) { animation-delay: 480ms; }
+.entrada .formulario > :nth-child(4) { animation-delay: 540ms; }
+
+/* Errors slide in where they appear. */
+@keyframes errorEntra {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.tarjeta [role="alert"],
+.formulario [id$="-error"] {
+  animation: errorEntra 260ms var(--ease-out);
+}
+
+/* ---------- Submit button: spinner, then a drawn ✓ ---------- */
+
+.enviar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition:
+    background 260ms ease,
+    transform 220ms var(--ease-spring);
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spinner {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: girar 700ms linear infinite;
+}
+
+@keyframes latido {
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+.listo,
+.listo:disabled {
+  background: var(--green);
+  opacity: 1;
+  animation: latido 420ms var(--ease-spring);
+}
+
+@keyframes trazo {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+
+.check {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 24;
+  animation: trazo 360ms var(--ease-out) both;
 }

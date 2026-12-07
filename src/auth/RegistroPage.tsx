@@ -1,10 +1,10 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
-import { buttonClass } from "../components/button.ts";
-import { cx } from "../components/cx.ts";
 import form from "../components/form.module.css";
 import styles from "./Auth.module.css";
-import { AuthLayout } from "./AuthLayout.tsx";
+import { AuthLayout, MORPH } from "./AuthLayout.tsx";
+import { BotonEnviar } from "./BotonEnviar.tsx";
+import { sacudir, useExito } from "./movimiento.ts";
 import { useAuth } from "./AuthProvider.tsx";
 import { CampoClave } from "./CampoClave.tsx";
 import { CampoCorreo } from "./CampoCorreo.tsx";
@@ -18,11 +18,13 @@ export function RegistroPage() {
   const [errors, setErrors] = useState<RegistroErrors>({});
   const [enviando, setEnviando] = useState(false);
   const [confirmar, setConfirmar] = useState(false);
+  const { exito, celebrar } = useExito();
+  const tarjeta = useRef<HTMLElement>(null);
 
   if (!disponible) {
     return <NoDisponible />;
   }
-  if (estado.tipo === "cuenta" && !enviando) {
+  if (estado.tipo === "cuenta" && !enviando && !exito) {
     return <Navigate to="/dashboard" replace />;
   }
 
@@ -40,14 +42,15 @@ export function RegistroPage() {
     }
     setEnviando(true);
     const result = await registrar(valores.email, valores.password);
-    setEnviando(false);
     if (!result.ok) {
       setErrors({ general: result.error });
+      sacudir(tarjeta.current);
     } else if (result.confirmar) {
       setConfirmar(true);
     } else {
-      void navigate("/dashboard", { replace: true });
+      celebrar(() => void navigate("/dashboard", { replace: true }));
     }
+    setEnviando(false);
   };
 
   if (confirmar) {
@@ -57,14 +60,14 @@ export function RegistroPage() {
           Le enviamos un enlace a <strong>{valores.email}</strong> para confirmar su cuenta. Ábralo y quedará dentro.
         </p>
         <div className={styles.enlaces}>
-          <Link to="/login">Ya la confirmé: entrar</Link>
+          <Link to="/login" state={MORPH}>Ya la confirmé: entrar</Link>
         </div>
       </AuthLayout>
     );
   }
 
   return (
-    <AuthLayout titulo="Crear cuenta" lead="Guarde sus datos en la nube y úselos desde cualquier dispositivo.">
+    <AuthLayout titulo="Crear cuenta" lead="Guarde sus datos en la nube y úselos desde cualquier dispositivo." tarjetaRef={tarjeta}>
       <form className={styles.formulario} noValidate onSubmit={handleSubmit}>
         {errors.general && (
           <p className={form.alert} role="alert">
@@ -80,6 +83,7 @@ export function RegistroPage() {
           onChange={set("password")}
           error={errors.password}
           hint={`Al menos ${PASSWORD_MIN} caracteres, con letras y números.`}
+          medidor
         />
         <CampoClave
           id="cuenta-confirmacion"
@@ -89,13 +93,11 @@ export function RegistroPage() {
           onChange={set("confirmacion")}
           error={errors.confirmacion}
         />
-        <button type="submit" className={cx(buttonClass({ variant: "primary" }), styles.enviar)} disabled={enviando}>
-          {enviando ? "Creando la cuenta…" : "Crear cuenta"}
-        </button>
+        <BotonEnviar texto="Crear cuenta" textoEnviando="Creando la cuenta…" enviando={enviando} exito={exito} />
       </form>
       <div className={styles.enlaces}>
         <span>¿Ya tiene cuenta?</span>
-        <Link to="/login">Entrar</Link>
+        <Link to="/login" state={MORPH}>Entrar</Link>
       </div>
     </AuthLayout>
   );
