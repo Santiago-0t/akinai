@@ -111,7 +111,7 @@ const DETALLES = [
   },
 ] as const;
 
-// Entrance order: hero (0-3), steps carousel (4-5), features (6-12), facts strip (13).
+// Entrance order: hero (0-3), steps carousel (4-5), features (6-12), open project (13), facts strip (14).
 const PASOS_START = 4;
 const LOWER_START = PASOS_START + 2;
 
@@ -160,6 +160,11 @@ function Home() {
             Registrar venta
           </Link>
         </div>
+        <ul className={cx(styles.sellos, "reveal")} style={stagger(3)} aria-label="Sobre akinai">
+          <li>Gratis</li>
+          <li>De uso libre</li>
+          <li>Totalmente funcional</li>
+        </ul>
       </section>
 
       <section aria-labelledby="pasos-title">
@@ -198,9 +203,35 @@ function Home() {
         </div>
       </section>
 
+      <section
+        className={cx(styles.abierto, "reveal")}
+        style={stagger(LOWER_START + FUNCIONES.length + 1)}
+        aria-labelledby="abierto-title"
+      >
+        <span className={styles.abiertoKanji} aria-hidden="true">
+          志
+        </span>
+        <div className={styles.abiertoCuerpo}>
+          <h2 id="abierto-title">Un proyecto abierto</h2>
+          <p>
+            akinai es una aplicación <strong>totalmente funcional</strong>: puede usarla para llevar su negocio de
+            verdad, en modo demo o con una cuenta. Nació como un <strong>ejercicio práctico</strong> de desarrollo, y es{" "}
+            <strong>totalmente gratis y de uso libre</strong> para quien lo necesite.
+          </p>
+          <a
+            className={styles.abiertoEnlace}
+            href="https://github.com/Santiago-0t/akinai"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Ver el código en GitHub <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </section>
+
       <ul
         className={cx(styles.franja, "reveal")}
-        style={stagger(LOWER_START + FUNCIONES.length + 1)}
+        style={stagger(LOWER_START + FUNCIONES.length + 2)}
         aria-label="Bueno saber"
       >
         {DETALLES.map((detalle) => (

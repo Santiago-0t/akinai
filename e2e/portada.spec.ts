@@ -10,6 +10,20 @@ test.describe("Portada", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveAttribute("aria-label", "Tu negocio, en orden.");
   });
 
+  test("says it is free, open to use and fully working, with a link to the code", async ({ page }) => {
+    await page.goto("/");
+    const sellos = page.getByRole("list", { name: "Sobre akinai" });
+    await expect(sellos.getByRole("listitem")).toHaveText(["Gratis", "De uso libre", "Totalmente funcional"]);
+
+    const abierto = page.getByRole("region", { name: "Un proyecto abierto" });
+    await expect(abierto).toContainText("totalmente funcional");
+    await expect(abierto).toContainText("ejercicio práctico");
+    await expect(abierto).toContainText("totalmente gratis y de uso libre para quien lo necesite");
+    const codigo = abierto.getByRole("link", { name: /Ver el código en GitHub/ });
+    await expect(codigo).toHaveAttribute("href", "https://github.com/Santiago-0t/akinai");
+    await expect(codigo).toHaveAttribute("target", "_blank");
+  });
+
   test("the steps carousel moves on by itself and pauses", async ({ page }) => {
     await page.clock.install();
     await page.goto("/");
