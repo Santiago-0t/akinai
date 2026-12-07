@@ -111,7 +111,8 @@
   }
 
   .nav,
-  .desktopTheme {
+  .desktopTheme,
+  .desktopCuenta {
     display: none;
   }
 }

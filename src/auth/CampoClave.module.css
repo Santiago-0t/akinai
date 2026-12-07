@@ -1,0 +1,27 @@
+.envoltura {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.envoltura input {
+  padding-right: 4.5rem;
+}
+
+.ver {
+  position: absolute;
+  right: 0.4rem;
+  padding: 0.3rem 0.55rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.ver:hover {
+  background: var(--surface-sunken);
+  color: var(--fg);
+}

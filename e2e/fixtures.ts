@@ -78,7 +78,15 @@ export const test = base.extend<Fixtures>({
     });
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
+    page.on("console", (message) => {
+      // An HTTP error answered by the Supabase API (wrong password: 400, duplicate: 422) is
+      // an expected outcome the page handles, not a bug; any other console error fails the test.
+      const respuestaDeSupabase =
+        message.text().startsWith("Failed to load resource") && message.location().url.includes(":54321/");
+      if (message.type() === "error" && !respuestaDeSupabase) {
+        errors.push(message.text());
+      }
+    });
     await use(page);
     expect(errors, "no errors in the browser console").toEqual([]);
   },

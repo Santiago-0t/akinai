@@ -182,12 +182,17 @@
 }
 
 .footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  display: grid;
+  gap: 0.85rem;
   margin-top: auto;
   padding-top: 1rem;
   border-top: var(--border);
+}
+
+.footerFila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .footerLabel {

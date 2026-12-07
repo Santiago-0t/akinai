@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from "react-router";
 import { MODULES } from "../modules.ts";
 import { cx } from "./cx.ts";
 import styles from "./MobileNav.module.css";
+import { CuentaMenu } from "../auth/CuentaMenu.tsx";
 import { ThemeToggle } from "./ThemeToggle.tsx";
 
 const LINKS = MODULES.map((module) => ({ path: module.path, label: module.label, kanji: module.kanji }));
@@ -97,8 +98,11 @@ export function MobileNav() {
           </nav>
 
           <div className={styles.footer}>
-            <span className={styles.footerLabel}>Tema</span>
-            <ThemeToggle />
+            <div className={styles.footerFila}>
+              <span className={styles.footerLabel}>Tema</span>
+              <ThemeToggle />
+            </div>
+            <CuentaMenu vertical />
           </div>
         </div>
       </dialog>

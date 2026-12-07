@@ -1,11 +1,13 @@
 import { Navigate, createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
-import { ServiciosProvider } from "./app/ServiciosProvider.tsx";
-import { createServicios, repositoriosLocales } from "./app/servicios.ts";
+import { AuthProvider } from "./auth/AuthProvider.tsx";
+import { LoginPage } from "./auth/LoginPage.tsx";
+import { RecuperarPage } from "./auth/RecuperarPage.tsx";
+import { RegistroPage } from "./auth/RegistroPage.tsx";
+import { RestablecerPage } from "./auth/RestablecerPage.tsx";
 import { AppShell } from "./components/AppShell.tsx";
 import Home from "./pages/Home.tsx";
 import { DashboardPage } from "./informes/ui/DashboardPage.tsx";
-import Login from "./pages/Login.tsx";
 import { ClientesPage } from "./clientes/ui/ClientesPage.tsx";
 import { ComprasPage } from "./compras/ui/ComprasPage.tsx";
 import { NuevaCompraPage } from "./compras/ui/NuevaCompraPage.tsx";
@@ -18,7 +20,10 @@ import { VentasPage } from "./ventas/ui/VentasPage.tsx";
  * ticket from being lost by an accidental navigation.
  */
 const router = createBrowserRouter([
-  { path: "/login", element: <Login /> },
+  { path: "/login", element: <LoginPage /> },
+  { path: "/registro", element: <RegistroPage /> },
+  { path: "/recuperar", element: <RecuperarPage /> },
+  { path: "/restablecer", element: <RestablecerPage /> },
   {
     element: <AppShell />,
     children: [
@@ -36,14 +41,12 @@ const router = createBrowserRouter([
   },
 ]);
 
-/** Demo mode for now: the data lives in this browser. Accounts (Supabase) come next. */
-const serviciosDemo = createServicios(repositoriosLocales());
-
+/** AuthProvider decides the storage: this browser (demo mode) or the signed-in account. */
 function App() {
   return (
-    <ServiciosProvider servicios={serviciosDemo}>
+    <AuthProvider>
       <RouterProvider router={router} />
-    </ServiciosProvider>
+    </AuthProvider>
   );
 }
 

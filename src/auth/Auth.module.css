@@ -1,0 +1,78 @@
+.pagina {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1.25rem;
+  min-height: 100dvh;
+  padding: 2rem 1rem;
+}
+
+.marca {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.marca span {
+  margin-right: 0.35rem;
+  color: var(--accent);
+}
+
+.tarjeta {
+  composes: card from "../components/primitives.module.css";
+  display: grid;
+  gap: 1rem;
+  width: min(100%, 25rem);
+  padding: clamp(1.25rem, 4vw, 2rem);
+}
+
+.titulo {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.lead {
+  margin-top: -0.5rem;
+  color: var(--fg-muted);
+  font-size: 0.92rem;
+}
+
+.formulario {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.enviar {
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
+.enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+}
+
+.enlaces a {
+  color: var(--accent);
+}
+
+.exito {
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--green) 12%, transparent);
+  color: var(--fg);
+}
+
+.demo {
+  font-size: 0.88rem;
+  color: var(--fg-muted);
+}
+
+.demo:hover {
+  color: var(--accent);
+}

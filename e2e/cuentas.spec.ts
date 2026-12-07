@@ -1,0 +1,169 @@
+import type { Page } from "@playwright/test";
+import { expect, producto, test } from "./fixtures.ts";
+
+/**
+ * Account flows against the local Supabase (`npm run db:start` + `npm run db:env`).
+ * Without it these tests are skipped: the rest of the suite runs in demo mode.
+ */
+const SUPABASE = "http://127.0.0.1:54321";
+const MAILPIT = "http://127.0.0.1:54324";
+
+test.beforeAll(async () => {
+  const arriba = await fetch(`${SUPABASE}/auth/v1/health`).then((r) => r.status < 500, () => false);
+  test.skip(!arriba, "Local Supabase is not running (npm run db:start).");
+});
+
+const nuevoCorreo = () => `e2e-${crypto.randomUUID().slice(0, 12)}@akinai.test`;
+const CLAVE = "akinai2026";
+
+async function registrar(page: Page, email: string, password = CLAVE) {
+  await page.goto("/registro");
+  await page.getByLabel("Correo", { exact: true }).fill(email);
+  await page.getByLabel("Contraseña", { exact: true }).fill(password);
+  await page.getByLabel("Repita la contraseña").fill(password);
+  await page.getByRole("button", { name: "Crear cuenta" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+}
+
+async function entrar(page: Page, email: string, password = CLAVE) {
+  await page.goto("/login");
+  await page.getByLabel("Correo", { exact: true }).fill(email);
+  await page.getByLabel("Contraseña", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+}
+
+async function crearProducto(page: Page, nombre: string) {
+  await page.goto("/productos");
+  await page.getByRole("button", { name: /^(Registrar|Nuevo) producto$/ }).first().click();
+  const form = page.getByRole("dialog");
+  await form.locator("#producto-codigo").fill(nombre.slice(0, 8).toUpperCase());
+  await form.locator("#producto-nombre").fill(nombre);
+  await form.locator("#producto-precio").fill("11900");
+  await form.getByRole("button", { name: "Registrar producto" }).click();
+  await expect(page.getByRole("status")).toHaveText(`Se registró ${nombre}.`);
+}
+
+/** Signs out and waits until the app is back in demo mode. */
+async function salir(page: Page) {
+  await header(page).getByRole("button", { name: "Salir" }).click();
+  await expect(header(page)).toContainText("Modo demo");
+}
+
+/** The app's header (the one with the module navigation), not a page's own <header>. */
+const header = (page: Page) => page.locator("header").filter({ has: page.getByRole("navigation", { name: "Módulos" }) });
+
+test.describe("Cuentas", () => {
+  test("signing up enters the account; its data lives in Supabase, apart from the demo", async ({ page, seed, stored }) => {
+    await seed({ productos: [producto({ nombre: "Del demo" })] });
+    await page.goto("/productos");
+    await expect(page.locator("main tbody tr")).toHaveText([/Del demo/]);
+    await expect(page.getByRole("complementary", { name: "Modo demo" })).toBeVisible();
+
+    const email = nuevoCorreo();
+    await registrar(page, email);
+    await expect(header(page)).toContainText(email);
+    await expect(header(page)).not.toContainText("Modo demo");
+
+    // A new account starts empty: the demo product is not there.
+    await page.goto("/productos");
+    await expect(page.getByText("Aún no hay productos")).toBeVisible();
+    await crearProducto(page, "De la cuenta");
+    expect((await stored<{ nombre: string }>("productos")).map((p) => p.nombre)).toEqual(["Del demo"]);
+
+    // Signing out returns to the demo data, untouched.
+    await salir(page);
+    await expect(page.locator("main tbody tr")).toHaveText([/Del demo/]);
+
+    // Back in, the account's data is there again.
+    await entrar(page, email);
+    await expect(header(page)).toContainText(email);
+    await page.goto("/productos");
+    await expect(page.locator("main tbody tr")).toHaveText([/De la cuenta/]);
+  });
+
+  test("the session survives a reload", async ({ page }) => {
+    const email = nuevoCorreo();
+    await registrar(page, email);
+    await page.reload();
+    await expect(header(page)).toContainText(email);
+  });
+
+  test("another account never sees this one's data", async ({ page }) => {
+    await registrar(page, nuevoCorreo());
+    await crearProducto(page, "Privado");
+    await salir(page);
+    await registrar(page, nuevoCorreo());
+    await page.goto("/productos");
+    await expect(page.getByText("Aún no hay productos")).toBeVisible();
+  });
+
+  test("the forms check their fields before calling the server", async ({ page }) => {
+    await page.goto("/registro");
+    await page.getByLabel("Correo", { exact: true }).fill("no-es-correo");
+    await page.getByLabel("Contraseña", { exact: true }).fill("corta1");
+    await page.getByLabel("Repita la contraseña").fill("otra");
+    await page.getByRole("button", { name: "Crear cuenta" }).click();
+    await expect(page.locator("#cuenta-email-error")).toHaveText("Escriba un correo válido, por ejemplo nombre@empresa.com.");
+    await expect(page.locator("#cuenta-password-error")).toHaveText("La contraseña debe tener al menos 8 caracteres.");
+    await expect(page.locator("#cuenta-confirmacion-error")).toHaveText("Las contraseñas no coinciden.");
+  });
+
+  test("wrong password and duplicate account get clear messages", async ({ page }) => {
+    const email = nuevoCorreo();
+    await registrar(page, email);
+    await salir(page);
+
+    await entrar(page, email, "equivocada9");
+    await expect(page.getByRole("alert")).toHaveText("El correo o la contraseña no son correctos.");
+
+    await page.goto("/registro");
+    await page.getByLabel("Correo", { exact: true }).fill(email);
+    await page.getByLabel("Contraseña", { exact: true }).fill(CLAVE);
+    await page.getByLabel("Repita la contraseña").fill(CLAVE);
+    await page.getByRole("button", { name: "Crear cuenta" }).click();
+    await expect(page.getByRole("alert")).toHaveText("Ya existe una cuenta con este correo. Entre o recupere su contraseña.");
+  });
+
+  test("password recovery by email sets a new password", async ({ page }) => {
+    const email = nuevoCorreo();
+    await registrar(page, email);
+    await salir(page);
+
+    await page.goto("/recuperar");
+    await page.getByLabel("Correo", { exact: true }).fill(email);
+    await page.getByRole("button", { name: "Enviar enlace" }).click();
+    await expect(page.getByRole("status")).toContainText("Si existe una cuenta con");
+
+    // Read the email from the local Mailpit inbox and follow its link.
+    let enlace = "";
+    await expect(async () => {
+      const busqueda = await (await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`)).json();
+      const id = busqueda.messages?.[0]?.ID;
+      expect(id).toBeTruthy();
+      const mensaje = await (await fetch(`${MAILPIT}/api/v1/message/${id}`)).json();
+      enlace = /href="([^"]+)"/.exec(mensaje.HTML)?.[1]?.replaceAll("&amp;", "&") ?? "";
+      expect(enlace).toContain("/auth/v1/verify");
+    }).toPass({ timeout: 10000 });
+
+    await page.goto(enlace);
+    await expect(page).toHaveURL(/\/restablecer/);
+    await expect(page.getByRole("heading", { name: "Nueva contraseña" })).toBeVisible();
+    await page.getByLabel("Nueva contraseña").fill("nuevaClave77");
+    await page.getByLabel("Repita la contraseña").fill("nuevaClave77");
+    await page.getByRole("button", { name: "Guardar contraseña" }).click();
+    await expect(page).toHaveURL(/\/dashboard$/);
+
+    await salir(page);
+    await entrar(page, email, CLAVE);
+    await expect(page.getByRole("alert")).toHaveText("El correo o la contraseña no son correctos.");
+    await entrar(page, email, "nuevaClave77");
+    await expect(header(page)).toContainText(email);
+  });
+
+  test("the recovery page answers the same for an unknown email", async ({ page }) => {
+    await page.goto("/recuperar");
+    await page.getByLabel("Correo", { exact: true }).fill(nuevoCorreo());
+    await page.getByRole("button", { name: "Enviar enlace" }).click();
+    await expect(page.getByRole("status")).toContainText("Si existe una cuenta con");
+  });
+});

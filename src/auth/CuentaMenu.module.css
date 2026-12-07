@@ -1,0 +1,47 @@
+.cuenta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.vertical {
+  flex-wrap: wrap;
+}
+
+.demo {
+  padding: 0.2rem 0.6rem;
+  border: 1px dashed var(--line);
+  border-radius: 999px;
+  color: var(--fg-muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.usuario {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.inicial {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.email {
+  max-width: 14rem;
+  overflow: hidden;
+  font-size: 0.85rem;
+  color: var(--fg-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -4,14 +4,14 @@ Base de un ERP pequeño para gestionar clientes, productos y ventas, hecho con R
 
 > *Akinai* (商い) significa «comercio, negocio» en japonés.
 
-> **Estado:** Dashboard, Clientes, Productos, Ventas y Compras funcionan; el inicio de sesión todavía es un marcador de posición.
+> **Estado:** Dashboard, Clientes, Productos, Ventas y Compras funcionan, en modo demo o con una cuenta en Supabase.
 
 ## Módulos
 
 | Ruta | Módulo | Estado |
 |---|---|---|
 | `/` | Presentación | Qué es akinai y cómo funciona; se abre desde el logo «akinai» |
-| `/login` | Inicio de sesión | Estructura |
+| `/login`, `/registro` | Cuentas | Listo: entrar, crear cuenta, recuperar y restablecer la contraseña (`/recuperar`, `/restablecer`) |
 | `/clientes` | Clientes | Listo: listado, búsqueda, alta, edición y borrado |
 | `/productos` | Productos | Listo: catálogo, búsqueda, filtro de stock bajo, alta, edición, borrado e historial de inventario |
 | `/compras` | Compras | Listo: compras a proveedores con costo promedio, historial, búsqueda y anulación; proveedores |
@@ -132,6 +132,20 @@ Levantan su propio servidor de desarrollo en el puerto 5199. Usan el Brave del s
 `/usr/bin/brave`; otro navegador se indica con `PW_CHROMIUM_PATH`, y en CI basta `npx playwright install chromium`.
 Para probar un despliegue sin servidor de desarrollo: `E2E_BASE_URL=http://localhost:8088 npm run test:e2e`.
 
+### Cuentas y modo demo
+
+Sin cuenta, akinai funciona en **modo demo**: los datos se guardan solo en ese navegador y un aviso lo recuerda. Con
+una cuenta (`/registro`, `/login`), los datos viven en Supabase y siguen al usuario a cualquier dispositivo; al salir
+se vuelve al modo demo, cuyos datos quedan intactos. `src/auth/AuthProvider.tsx` escucha la sesión y entrega a las
+páginas los servicios del navegador o los de Supabase. La contraseña exige al menos 8 caracteres con letras y números
+(la misma regla en el formulario y en `supabase/config.jsonc`), y la recuperación responde igual exista o no la
+cuenta, para no revelar qué correos están registrados.
+
+La app lee `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` (ver `.env.example`); sin ellas solo ofrece el modo
+demo. La clave publicable puede ir en el frontend: la protección real es la seguridad por fila de la base de datos.
+Para desarrollar, `npm run db:env` escribe ambas en `.env.local` a partir del Supabase local, y las pruebas de
+navegador de cuentas leen los correos de recuperación desde Mailpit (`http://127.0.0.1:54324`).
+
 ### Base de datos (Supabase local)
 
 Las cuentas de usuario y sus datos viven en Supabase (PostgreSQL). Para desarrollar y probar se usa un Supabase
@@ -140,6 +154,7 @@ local sobre Docker, sin cuenta en la nube:
 ```bash
 npm run db:start   # levanta Supabase local (la primera vez descarga sus imágenes)
 npm run db:reset   # recrea la base local aplicando supabase/migrations
+npm run db:env     # escribe .env.local con la URL y la clave del Supabase local
 npm run test:db    # pruebas de seguridad por fila (RLS) con dos usuarios reales
 npm run db:stop
 ```

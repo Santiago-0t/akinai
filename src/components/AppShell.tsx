@@ -3,6 +3,8 @@ import { NavLink, Outlet, useLocation } from "react-router";
 import { useSpotlight } from "../hooks/useSpotlight.ts";
 import { MODULES } from "../modules.ts";
 import styles from "./AppShell.module.css";
+import { AvisoDemo } from "../auth/AvisoDemo.tsx";
+import { CuentaMenu } from "../auth/CuentaMenu.tsx";
 import { Footer } from "./Footer.tsx";
 import { ThemeToggle } from "./ThemeToggle.tsx";
 import { MobileNav } from "./MobileNav.tsx";
@@ -61,8 +63,13 @@ export function AppShell() {
         <div className={styles.desktopTheme}>
           <ThemeToggle />
         </div>
+        <div className={styles.desktopCuenta}>
+          <CuentaMenu />
+        </div>
         <MobileNav />
       </header>
+
+      {pathname !== "/" && <AvisoDemo />}
 
       {/* Persistent boundary: React animates the outlet on every navigation. */}
       <ViewTransition default="page">
