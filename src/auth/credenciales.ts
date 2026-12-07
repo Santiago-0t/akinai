@@ -15,7 +15,9 @@ export function validatePassword(password: string): string | undefined {
   if (password.length < PASSWORD_MIN) {
     return `La contraseña debe tener al menos ${PASSWORD_MIN} caracteres.`;
   }
-  if (!/\p{L}/u.test(password) || !/\d/.test(password)) {
+  // ASCII letters, as Supabase's "letters_digits" rule demands: "ñññññññ1" would pass a
+  // Unicode check here and then be rejected by the server.
+  if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
     return "La contraseña debe combinar letras y números.";
   }
   return undefined;

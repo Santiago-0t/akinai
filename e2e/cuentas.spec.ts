@@ -162,6 +162,20 @@ test.describe("Cuentas", () => {
     await expect(header(page)).toContainText(email);
   });
 
+  test("asking twice for a registered email answers the same as for an unknown one", async ({ page }) => {
+    const email = nuevoCorreo();
+    await registrar(page, email);
+    await salir(page);
+    for (let vez = 0; vez < 2; vez++) {
+      await page.goto("/recuperar");
+      await page.getByLabel("Correo", { exact: true }).fill(email);
+      await page.getByRole("button", { name: "Enviar enlace" }).click();
+      // The second request is rate-limited by Supabase only because the account exists:
+      // the page must not tell the difference.
+      await expect(page.getByRole("status")).toContainText("Si existe una cuenta con");
+    }
+  });
+
   test("the recovery page answers the same for an unknown email", async ({ page }) => {
     await page.goto("/recuperar");
     await page.getByLabel("Correo", { exact: true }).fill(nuevoCorreo());

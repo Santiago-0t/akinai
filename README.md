@@ -137,7 +137,7 @@ Para probar un despliegue sin servidor de desarrollo: `E2E_BASE_URL=http://local
 Sin cuenta, akinai funciona en **modo demo**: los datos se guardan solo en ese navegador y un aviso lo recuerda. Con
 una cuenta (`/registro`, `/login`), los datos viven en Supabase y siguen al usuario a cualquier dispositivo; al salir
 se vuelve al modo demo, cuyos datos quedan intactos. `src/auth/AuthProvider.tsx` escucha la sesión y entrega a las
-páginas los servicios del navegador o los de Supabase. La contraseña exige al menos 8 caracteres con letras y números
+páginas los servicios del navegador o los de Supabase. La contraseña exige al menos 8 caracteres con letras (a–z) y números
 (la misma regla en el formulario y en `supabase/config.jsonc`), y la recuperación responde igual exista o no la
 cuenta, para no revelar qué correos están registrados.
 

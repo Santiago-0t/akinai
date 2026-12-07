@@ -111,9 +111,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: `${location.origin}/restablecer`,
     });
-    // Rate limits are worth telling; anything else is not, so the page cannot reveal
-    // whether an account exists for that email.
-    if (error && error.code?.startsWith("over_")) {
+    // Supabase rate-limits the email only when the account exists, so "too many emails"
+    // would reveal that it does: it gets the same answer as success. Only the per-IP
+    // limit, which says nothing about the account, is worth telling.
+    if (error?.code === "over_request_rate_limit") {
       return { ok: false, error: mensajeDeError(error) };
     }
     return { ok: true };

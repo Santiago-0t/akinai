@@ -24,7 +24,7 @@ describe("validatePassword", () => {
     expect(validatePassword("abc123")).toBe("La contraseña debe tener al menos 8 caracteres.");
   });
 
-  it.each(["solamenteletras", "1234567890"])("requires letters and digits (%s)", (password) => {
+  it.each(["solamenteletras", "1234567890", "ñññññññ1"])("requires letters (a–z) and digits (%s)", (password) => {
     expect(validatePassword(password)).toBe("La contraseña debe combinar letras y números.");
   });
 });
