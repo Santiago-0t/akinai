@@ -172,9 +172,14 @@ movimientos de inventario no se modifican ni se borran y un visitante sin sesió
 ### Con Docker
 
 ```bash
-docker compose up -d --build   # http://localhost:8088
+docker compose up -d --build   # http://localhost:8088 (solo modo demo)
+npm run docker:cuentas         # igual, con cuentas: usa la URL y la clave de .env.local
 docker compose down
 ```
+
+Sin variables de Supabase, la imagen solo ofrece el modo demo. `npm run docker:cuentas` la construye con
+`VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` de `.env.local` (con el Supabase local: `npm run db:start` y
+`npm run db:env`); para un proyecto en la nube, basta con poner sus valores en ese archivo o en el entorno.
 
 El `Dockerfile` compila la app con Node y la sirve con nginx (`nginx.conf`), que devuelve `index.html` para las
 rutas del cliente (`/ventas/nueva`, `/dashboard`…) y guarda en caché un año los archivos de `assets/`, que llevan
