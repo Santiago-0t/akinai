@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useServicios } from "../../app/ServiciosProvider.tsx";
 import { Link, useLocation, useNavigate } from "react-router";
 import { buttonClass } from "../../components/button.ts";
 import { cx } from "../../components/cx.ts";
@@ -6,11 +7,8 @@ import { Dialog } from "../../components/Dialog.tsx";
 import { stagger } from "../../components/motion.ts";
 import page from "../../components/page.module.css";
 import primitives from "../../components/primitives.module.css";
-import { productoService } from "../../productos/composition.ts";
-import { proveedorService } from "../../proveedores/composition.ts";
 import { formatPesos } from "../../shared/format.ts";
-import { resumenCompras, searchCompras, type CompraService } from "../application/compraService.ts";
-import { compraService } from "../composition.ts";
+import { resumenCompras, searchCompras } from "../application/compraService.ts";
 import { CompraDetalle } from "./CompraDetalle.tsx";
 import { CompraTable } from "./CompraTable.tsx";
 import styles from "./Compras.module.css";
@@ -25,14 +23,13 @@ function describeCompras({ registradas, anuladas, totalComprado }: ReturnType<ty
 }
 
 /** The Compras tab: purchase history, search, detail with cancellation, and the way to a new purchase. */
-export function ComprasPanel({
-  service = compraService,
-  onVerProveedores,
-}: {
-  service?: CompraService;
-  onVerProveedores: () => void;
-}) {
-  const { compras, productos, proveedores, loading, anular } = useCompras(service, productoService, proveedorService);
+export function ComprasPanel({ onVerProveedores }: { onVerProveedores: () => void }) {
+  const servicios = useServicios();
+  const { compras, productos, proveedores, loading, anular } = useCompras(
+    servicios.compras,
+    servicios.productos,
+    servicios.proveedores,
+  );
   const location = useLocation();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");

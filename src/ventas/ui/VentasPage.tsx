@@ -1,16 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
+import { useServicios } from "../../app/ServiciosProvider.tsx";
 import { Link, useLocation, useNavigate } from "react-router";
-import { clienteService } from "../../clientes/composition.ts";
 import { buttonClass } from "../../components/button.ts";
 import { cx } from "../../components/cx.ts";
 import { Dialog } from "../../components/Dialog.tsx";
 import { stagger } from "../../components/motion.ts";
 import page from "../../components/page.module.css";
 import primitives from "../../components/primitives.module.css";
-import { productoService } from "../../productos/composition.ts";
 import { formatPesos } from "../../shared/format.ts";
-import { resumenVentas, searchVentas, type VentaService } from "../application/ventaService.ts";
-import { ventaService } from "../composition.ts";
+import { resumenVentas, searchVentas } from "../application/ventaService.ts";
 import type { VentasLocationState } from "./NuevaVentaPage.tsx";
 import { VentaDetalle } from "./VentaDetalle.tsx";
 import { VentaTable } from "./VentaTable.tsx";
@@ -23,11 +21,12 @@ function describeVentas({ registradas, anuladas, totalVendido }: ReturnType<type
   return `${ventas} por ${formatPesos(totalVendido)}${anuladasText}.`;
 }
 
-export function VentasPage({ service = ventaService }: { service?: VentaService }) {
+export function VentasPage() {
+  const servicios = useServicios();
   const { ventas, productos, clientes, loading, anular } = useVentas(
-    service,
-    productoService,
-    clienteService,
+    servicios.ventas,
+    servicios.productos,
+    servicios.clientes,
   );
   const [query, setQuery] = useState("");
   const [viendoId, setViendoId] = useState<string | null>(null);

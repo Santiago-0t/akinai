@@ -18,11 +18,12 @@ Base de un ERP pequeño para gestionar clientes, productos y ventas, hecho con R
 | `/dashboard` | Dashboard | Listo: ventas, utilidad, IVA y compras por periodo; ventas por día, IVA por tarifa, por producto y por cliente (antes `/informes`, que redirige aquí) |
 | `/ventas` | Ventas | Listo: registro con descuentos e IVA, descuento de stock, historial, búsqueda y anulación |
 
-Clientes, productos, ventas y movimientos de inventario se guardan por ahora en el `localStorage` del navegador, detrás de los
-puertos `ClienteRepository`, `ProductoRepository`, `VentaRepository` y `MovimientoRepository`; al llegar el backend solo cambia
-el adaptador en el `composition.ts` de cada módulo. Cada módulo (`src/clientes/`, `src/productos/`, `src/inventario/`,
-`src/ventas/`) se organiza en `domain/`, `application/`, `infrastructure/` y `ui/`; lo común vive
-en `src/shared/`.
+Cada colección (clientes, proveedores, productos, ventas, compras y movimientos) se guarda detrás de un puerto
+(`ClienteRepository`, `ProductoRepository`…). Un único punto de composición, `src/app/servicios.ts`, arma todos los
+servicios sobre un conjunto de repositorios y `ServiciosProvider` se los entrega a las páginas (`useServicios()`): en
+modo demo son los de `localStorage`; con una cuenta, los de Supabase. Cada módulo (`src/clientes/`, `src/productos/`,
+`src/proveedores/`, `src/compras/`, `src/inventario/`, `src/ventas/`) se organiza en `domain/`, `application/`,
+`infrastructure/` y `ui/`; lo común vive en `src/shared/`.
 
 Las ventas se registran en su propia página, **`/ventas/nueva`**, pensada como caja: el catálogo en
 tarjetas a la izquierda (tocar una agrega una unidad; buscar y pulsar Enter agrega la primera coincidencia) y el

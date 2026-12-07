@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
+import { useServicios } from "../../app/ServiciosProvider.tsx";
 import { buttonClass } from "../../components/button.ts";
 import { cx } from "../../components/cx.ts";
 import { Dialog } from "../../components/Dialog.tsx";
 import { stagger } from "../../components/motion.ts";
 import page from "../../components/page.module.css";
 import primitives from "../../components/primitives.module.css";
-import type { InventarioService } from "../../inventario/application/inventarioService.ts";
-import { inventarioService } from "../../inventario/composition.ts";
 import { InventarioPanel } from "../../inventario/ui/InventarioPanel.tsx";
 import { sentence } from "../../shared/text.ts";
 import { useCrud } from "../../shared/useCrud.ts";
@@ -14,9 +13,7 @@ import {
   categoriasDe,
   filterProductos,
   resumenInventario,
-  type ProductoService,
 } from "../application/productoService.ts";
-import { productoService } from "../composition.ts";
 import { emptyProductoInput, toProductoInput, type Producto } from "../domain/producto.ts";
 import { ProductoForm } from "./ProductoForm.tsx";
 import { ProductoTable } from "./ProductoTable.tsx";
@@ -32,9 +29,8 @@ function describeInventario(total: number, stockBajo: number): string {
   return `${productos} en el catálogo; ${stockBajo} por reponer.`;
 }
 
-type ProductosPageProps = { service?: ProductoService; inventario?: InventarioService };
-
-export function ProductosPage({ service = productoService, inventario = inventarioService }: ProductosPageProps) {
+export function ProductosPage() {
+  const { productos: service, inventario } = useServicios();
   const { items: productos, loading, create, update, remove, refresh } = useCrud(service);
   // Kept by id so the panel shows the fresh product after each movement.
   const [inventarioId, setInventarioId] = useState<string | null>(null);

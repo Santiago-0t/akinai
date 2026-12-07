@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useServicios } from "../../app/ServiciosProvider.tsx";
 import { TerceroForm } from "../../clientes/ui/TerceroForm.tsx";
 import { buttonClass } from "../../components/button.ts";
 import { cx } from "../../components/cx.ts";
@@ -10,8 +11,7 @@ import { restrictInput } from "../../components/restrictInput.ts";
 import { CHARSETS } from "../../shared/charset.ts";
 import { sentence } from "../../shared/text.ts";
 import { useCrud } from "../../shared/useCrud.ts";
-import { searchProveedores, type ProveedorService } from "../application/proveedorService.ts";
-import { proveedorService } from "../composition.ts";
+import { searchProveedores } from "../application/proveedorService.ts";
 import { emptyProveedorInput, type Proveedor, type ProveedorInput } from "../domain/proveedor.ts";
 import { ProveedorTable } from "./ProveedorTable.tsx";
 import styles from "./ProveedoresPanel.module.css";
@@ -23,7 +23,8 @@ function toInput({ id: _id, creadoEn: _creadoEn, ...input }: Proveedor): Proveed
 }
 
 /** The Proveedores tab of Compras: list, search, create, edit and delete suppliers. */
-export function ProveedoresPanel({ service = proveedorService }: { service?: ProveedorService }) {
+export function ProveedoresPanel() {
+  const { proveedores: service } = useServicios();
   const { items: proveedores, loading, create, update, remove } = useCrud(service);
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<Editing>(null);

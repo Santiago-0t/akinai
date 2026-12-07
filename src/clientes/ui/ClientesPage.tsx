@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
+import { useServicios } from "../../app/ServiciosProvider.tsx";
 import { buttonClass } from "../../components/button.ts";
 import { cx } from "../../components/cx.ts";
 import { Dialog } from "../../components/Dialog.tsx";
 import { stagger } from "../../components/motion.ts";
 import page from "../../components/page.module.css";
 import primitives from "../../components/primitives.module.css";
-import { searchClientes, type ClienteService } from "../application/clienteService.ts";
-import { clienteService } from "../composition.ts";
+import { searchClientes } from "../application/clienteService.ts";
 import { emptyClienteInput, type Cliente, type ClienteInput } from "../domain/cliente.ts";
 import { TerceroForm } from "./TerceroForm.tsx";
 import { ClienteTable } from "./ClienteTable.tsx";
@@ -20,7 +20,8 @@ function toInput({ id: _id, creadoEn: _creadoEn, ...input }: Cliente): ClienteIn
   return input;
 }
 
-export function ClientesPage({ service = clienteService }: { service?: ClienteService }) {
+export function ClientesPage() {
+  const { clientes: service } = useServicios();
   const { items: clientes, loading, create, update, remove } = useCrud(service);
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<Editing>(null);

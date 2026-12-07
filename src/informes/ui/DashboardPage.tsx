@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { compraService } from "../../compras/composition.ts";
+import { useServicios } from "../../app/ServiciosProvider.tsx";
 import type { Compra } from "../../compras/domain/compra.ts";
 import { cx } from "../../components/cx.ts";
 import { KpiCard } from "../../components/KpiCard.tsx";
@@ -8,7 +8,6 @@ import page from "../../components/page.module.css";
 import primitives from "../../components/primitives.module.css";
 import table from "../../components/table.module.css";
 import { formatNumber, formatPesos } from "../../shared/format.ts";
-import { ventaService } from "../../ventas/composition.ts";
 import type { Venta } from "../../ventas/domain/venta.ts";
 import {
   claveDia,
@@ -42,6 +41,7 @@ const pesos = (valor: number) => formatPesos(valor).replace(" ", "\u00a0");
  * IVA per rate (for the tax return), and sales per product and per client.
  */
 export function DashboardPage() {
+  const servicios = useServicios();
   const [ventas, setVentas] = useState<Venta[]>([]);
   const [compras, setCompras] = useState<Compra[]>([]);
   const [loading, setLoading] = useState(true);
@@ -51,12 +51,12 @@ export function DashboardPage() {
   const [hasta, setHasta] = useState(hoy);
 
   useEffect(() => {
-    void Promise.all([ventaService.list(), compraService.list()]).then(([v, c]) => {
+    void Promise.all([servicios.ventas.list(), servicios.compras.list()]).then(([v, c]) => {
       setVentas(v);
       setCompras(c);
       setLoading(false);
     });
-  }, []);
+  }, [servicios]);
 
   const efectivo: Periodo = periodo.tipo === "rango" ? { tipo: "rango", desde, hasta } : periodo;
   const rango = useMemo(() => rangoPeriodo(efectivo), [JSON.stringify(efectivo)]); // eslint-disable-line react-hooks/exhaustive-deps

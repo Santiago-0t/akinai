@@ -1,5 +1,7 @@
 import { Navigate, createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
+import { ServiciosProvider } from "./app/ServiciosProvider.tsx";
+import { createServicios, repositoriosLocales } from "./app/servicios.ts";
 import { AppShell } from "./components/AppShell.tsx";
 import Home from "./pages/Home.tsx";
 import { DashboardPage } from "./informes/ui/DashboardPage.tsx";
@@ -34,8 +36,15 @@ const router = createBrowserRouter([
   },
 ]);
 
+/** Demo mode for now: the data lives in this browser. Accounts (Supabase) come next. */
+const serviciosDemo = createServicios(repositoriosLocales());
+
 function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <ServiciosProvider servicios={serviciosDemo}>
+      <RouterProvider router={router} />
+    </ServiciosProvider>
+  );
 }
 
 export default App;

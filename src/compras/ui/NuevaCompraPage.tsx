@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useServicios } from "../../app/ServiciosProvider.tsx";
 import { Link, useNavigate } from "react-router";
 import { buttonClass } from "../../components/button.ts";
 import styles from "../../components/caja.module.css";
@@ -13,12 +14,8 @@ import { restrictInput } from "../../components/restrictInput.ts";
 import { Select } from "../../components/Select.tsx";
 import { useCajaHeight } from "../../components/useCajaHeight.ts";
 import { filterProductos } from "../../productos/application/productoService.ts";
-import { productoService } from "../../productos/composition.ts";
-import { proveedorService } from "../../proveedores/composition.ts";
 import { CHARSETS } from "../../shared/charset.ts";
 import { formatNumber, formatPesos } from "../../shared/format.ts";
-import type { CompraService } from "../application/compraService.ts";
-import { compraService } from "../composition.ts";
 import {
   FACTURA_MAX,
   NOTAS_MAX,
@@ -41,8 +38,9 @@ const parseCosto = (text: string) => (text.trim() === "" ? Number.NaN : Number(t
  * add it, with its current cost prefilled) and the purchase on the right with supplier,
  * invoice number, quantities and unit costs.
  */
-export function NuevaCompraPage({ service = compraService }: { service?: CompraService }) {
-  const { productos, proveedores, loading, registrar } = useCompras(service, productoService, proveedorService);
+export function NuevaCompraPage() {
+  const servicios = useServicios();
+  const { productos, proveedores, loading, registrar } = useCompras(servicios.compras, servicios.productos, servicios.proveedores);
   const navigate = useNavigate();
   const pagina = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");

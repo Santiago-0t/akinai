@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useServicios } from "../../app/ServiciosProvider.tsx";
 import { Link, useNavigate } from "react-router";
-import { clienteService } from "../../clientes/composition.ts";
 import { buttonClass } from "../../components/button.ts";
 import { cx } from "../../components/cx.ts";
 import styles from "../../components/caja.module.css";
@@ -14,11 +14,8 @@ import { restrictInput } from "../../components/restrictInput.ts";
 import { Select } from "../../components/Select.tsx";
 import { useCountUp } from "../../hooks/useCountUp.ts";
 import { filterProductos } from "../../productos/application/productoService.ts";
-import { productoService } from "../../productos/composition.ts";
 import { CHARSETS } from "../../shared/charset.ts";
 import { formatNumber, formatPesos } from "../../shared/format.ts";
-import type { VentaService } from "../application/ventaService.ts";
-import { ventaService } from "../composition.ts";
 import { CONSUMIDOR_FINAL, NOTAS_MAX } from "../domain/venta.ts";
 import { Totales } from "./Totales.tsx";
 import { useVentaDraft } from "./useVentaDraft.ts";
@@ -32,8 +29,9 @@ export type VentasLocationState = { notice?: string } | null;
  * and the catalog list scroll; client, totals and the register button stay in view.
  * On phones the ticket is a bottom sheet that opens from a summary bar.
  */
-export function NuevaVentaPage({ service = ventaService }: { service?: VentaService }) {
-  const { productos, clientes, loading, registrar } = useVentas(service, productoService, clienteService);
+export function NuevaVentaPage() {
+  const servicios = useServicios();
+  const { productos, clientes, loading, registrar } = useVentas(servicios.ventas, servicios.productos, servicios.clientes);
   const draft = useVentaDraft(productos);
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
