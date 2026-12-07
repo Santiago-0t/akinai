@@ -188,3 +188,7 @@ un hash en el nombre.
 ## Autor
 
 Santiago Otalvaro · [santiago-0t.github.io](https://santiago-0t.github.io/)
+
+## Licencia
+
+[MIT](LICENSE): gratis y de uso libre, también para modificarlo o usarlo en un negocio.

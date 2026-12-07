@@ -2,6 +2,7 @@
   "name": "akinai",
   "private": true,
   "version": "0.1.0",
+  "license": "MIT",
   "type": "module",
   "description": "Base de un ERP pequeño para clientes, productos y ventas",
   "author": "Santiago Otalvaro",
