@@ -8,3 +8,7 @@ dist/
 
 # Local ODD task tracking
 odd/
+
+# Playwright
+test-results/
+playwright-report/

@@ -121,7 +121,15 @@ npm run dev        # servidor de desarrollo
 npm run typecheck  # chequeo de tipos
 npm run build      # chequeo de tipos + build de producción
 npm test           # tests (Vitest)
+npm run test:e2e   # pruebas de navegador (Playwright)
 ```
+
+### Pruebas de navegador
+
+`e2e/` contiene las pruebas de Playwright, en escritorio y en un teléfono emulado (los archivos `*.mobile.spec.ts`).
+Levantan su propio servidor de desarrollo en el puerto 5199. Usan el Brave del sistema si existe en
+`/usr/bin/brave`; otro navegador se indica con `PW_CHROMIUM_PATH`, y en CI basta `npx playwright install chromium`.
+Para probar un despliegue sin servidor de desarrollo: `E2E_BASE_URL=http://localhost:8088 npm run test:e2e`.
 
 ### Con Docker
 
