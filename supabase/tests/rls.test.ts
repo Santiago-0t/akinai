@@ -97,6 +97,40 @@ describe("data rules", () => {
     expect(sigue.data?.cantidad).toBe(1);
   });
 
+  describe.each(["ventas", "compras"])("%s can only be cancelled", (tabla) => {
+    const registrar = async () => {
+      const id = crypto.randomUUID();
+      const { data } = await insertar(a.client, tabla, FILAS[tabla](id));
+      return data as Record<string, unknown>;
+    };
+
+    it("rejects rewriting a registered one (totals, lines, date)", async () => {
+      const fila = await registrar();
+      for (const cambio of [{ total: 999999 }, { lineas: [{ falsa: true }] }, { fecha: new Date(0).toISOString() }]) {
+        const { error } = await a.client.from(tabla).update(cambio).eq("id", fila.id);
+        expect(error?.message).toContain("solo puede anularse");
+      }
+      const sigue = await a.client.from(tabla).select("total").eq("id", fila.id).single();
+      expect(sigue.data?.total).toBe(fila.total);
+    });
+
+    it("allows cancelling, and nothing after that", async () => {
+      const fila = await registrar();
+      const anulada = await a.client.from(tabla).update({ estado: "anulada", anulada_en: new Date().toISOString() }).eq("id", fila.id).select().single();
+      expect(anulada.error).toBeNull();
+      expect(anulada.data?.estado).toBe("anulada");
+      const reabrir = await a.client.from(tabla).update({ estado: "registrada", anulada_en: null }).eq("id", fila.id);
+      expect(reabrir.error?.message).toContain("solo puede anularse");
+    });
+
+    it("accepts writing the same values again (the app saves whole records)", async () => {
+      const fila = await registrar();
+      const { user_id: _u, creado_en: _c, ...mismos } = fila;
+      const { error } = await a.client.from(tabla).upsert(mismos, { onConflict: "user_id,id" });
+      expect(error).toBeNull();
+    });
+  });
+
   it("sales and purchases are never deleted, only cancelled", async () => {
     for (const tabla of ["ventas", "compras"]) {
       const id = crypto.randomUUID();

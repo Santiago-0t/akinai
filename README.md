@@ -164,8 +164,9 @@ npm run db:stop
 ```
 
 El esquema está en `supabase/migrations/`. Cada fila lleva el `user_id` de su dueño (lo completa la base) y la
-seguridad por fila (RLS) deja que cada usuario lea y cambie solo lo suyo: las ventas y las compras no se borran (se
-anulan), los movimientos de inventario no se modifican ni se borran y un visitante sin sesión no tiene permisos.
+seguridad por fila (RLS) deja que cada usuario lea y cambie solo lo suyo: las ventas y las compras no se borran y,
+una vez registradas, solo pueden anularse (un trigger rechaza cualquier otro cambio, venga de donde venga), los
+movimientos de inventario no se modifican ni se borran y un visitante sin sesión no tiene permisos.
 
 ### Con Docker
 
